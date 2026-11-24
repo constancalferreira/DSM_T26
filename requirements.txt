@@ -1,0 +1,7 @@
+numpy
+matplotlib
+tqdm
+river
+evolvingfuzzysystems
+scipy
+scikit-posthocs

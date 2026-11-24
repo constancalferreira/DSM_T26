@@ -108,7 +108,7 @@ try:
 except Exception:
     HAS_ENF_ADVANCED = False
 
-from enfs_uni0_evolving import ENFSUni0Evolving  # optional, if you re-enable
+# from enfs_uni0_evolving import ENFSUni0Evolving  # optional, if you re-enable
 
 # Optional: UnimNeuron-based variants (if present in repository)
 try:
