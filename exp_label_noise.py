@@ -51,9 +51,7 @@ BASE_OUTDIR = Path("results_label_noise")
 BASE_OUTDIR.mkdir(parents=True, exist_ok=True)
 
 NOISE_RATES = [0.0, 0.10, 0.20, 0.30]
-SEEDS = [0]
-#For final experiment it should be SEEDS = [0, 1, 2, 3, 4]
-# but for testing purposes use only one seed
+SEEDS = [0, 1, 2, 3, 4]
 
 WARMUP = 200
 BATCH_EVOLVE = 20
@@ -202,7 +200,7 @@ def prequential_efs(
     rng = np.random.default_rng(seed)
 
     correct = np.zeros(n, dtype=float)
-    acc = np.zeros(n, dtype=float)
+    acc = np.full(n, np.nan, dtype=float)
     y_pred = np.zeros(n, dtype=int)
 
     warmup = min(WARMUP, max(1, n // 10))
@@ -210,7 +208,7 @@ def prequential_efs(
         corrupt_one_label(int(y_clean[t]), n_classes, noise_rate, rng)
         for t in range(warmup)
     ], dtype=int)
-    model.fit(X[:warmup], y_observed_warmup)
+    model.fit(X[:warmup], y_observed_warmup.reshape(-1, 1))
 
     buffer_x = []
     buffer_y = []
@@ -235,18 +233,18 @@ def prequential_efs(
 
         y_pred[t] = y_hat
         correct[t] = 1.0 if y_hat == y_true else 0.0
-        acc[t] = correct[:t + 1].mean()
+        acc[t] = correct[warmup:t + 1].mean()
 
         buffer_x.append(x_t.ravel())
         buffer_y.append(y_observed)
 
         if len(buffer_y) >= BATCH_EVOLVE:
-            model.fit(np.vstack(buffer_x), np.array(buffer_y, dtype=int))
+            model.fit(
+                np.vstack(buffer_x),
+                np.array(buffer_y, dtype=int).reshape(-1, 1),
+            )
             buffer_x.clear()
             buffer_y.clear()
-
-    if n > warmup:
-        acc[:warmup] = acc[warmup]
 
     try:
         n_rules_final = int(model.n_rules())
@@ -366,7 +364,7 @@ def main():
                     "model": model_name,
                     "noise": noise_rate,
                     "N": n_samples,
-                    "acc_mean": float(acc.mean()),
+                    "acc_mean": float(np.nanmean(acc)),
                     "acc_final": float(acc[-1]),
                     "n_rules_final": int(result["n_rules_final"]),
                     "time": elapsed,
@@ -379,10 +377,11 @@ def main():
 
                 print(
                     f"[RESULT] dataset={dataset_name} noise={noise_rate:.0%} "
-                    f"model={model_name} Acc_mean={acc.mean():.4f} "
+                    f"model={model_name} Acc_mean={np.nanmean(acc):.4f} "
                     f"Acc_final={acc[-1]:.4f}"
                 )
 
+            # Keep one plot per condition, using the first seed.
             if base_seed == SEEDS[0]:
                 plot_accuracy(dataset_name, noise_rate, curves, dataset_dir)
 
