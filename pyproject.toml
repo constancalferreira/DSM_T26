@@ -1,0 +1,26 @@
+[project]
+name = "dsm-t26"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Diogo", email = "20260672@novaims@unl.pt" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "evolvingfuzzysystems>=0.1.5",
+    "matplotlib>=3.11.2",
+    "numpy>=2.5.5",
+    "river>=0.27.0",
+    "scikit-learn>=1.9.1",
+    "scikit-posthocs>=0.18.0",
+    "scipy>=1.18.1",
+    "tqdm>=4.70.1",
+]
+
+[project.scripts]
+dsm-t26 = "dsm_t26:main"
+
+[build-system]
+requires = ["uv_build>=0.12.12,<0.13.0"]
+build-backend = "uv_build"

@@ -43,12 +43,15 @@ from exp_sota_comparison import (
 from ENF_UnimNeuron_Safe import EvolvingNeuroFuzzyUnimSafe
 from ENF_UnimNeuron_PA import EvolvingNeuroFuzzyUnimPA
 
+import pandas as pd
+from metrics import StructuralTracker, predictive_metrics, add_relative_metrics, summarize_over_seeds
+
 
 BASE_OUTDIR = Path("results_label_noise")
 BASE_OUTDIR.mkdir(parents=True, exist_ok=True)
 
 NOISE_RATES = [0.0, 0.10, 0.20, 0.30]
-SEEDS = [42]
+SEEDS = [0, 1, 2, 3, 4]
 
 WARMUP = 200
 BATCH_EVOLVE = 20
@@ -133,9 +136,11 @@ def prequential_nf(
     n_rules_time = np.zeros(n, dtype=int)
     y_pred = np.zeros(n, dtype=int)
     pred_fallbacks = 0
+    tracker = StructuralTracker(model)
 
     for t in tqdm(range(n), desc=desc, leave=False):
         x_t = X[t:t + 1]
+        tracker.before_update(model)
         y_true = int(y_clean[t])
         y_observed = corrupt_one_label(
             y_true=y_true,
@@ -161,6 +166,7 @@ def prequential_nf(
         acc[t] = correct[:t + 1].mean()
 
         model.partial_fit(x_t, np.array([y_observed], dtype=int))
+        tracker.after_update(model)
 
         if hasattr(model, "history_n_rules") and model.history_n_rules:
             n_rules_time[t] = int(model.history_n_rules[-1])
@@ -176,6 +182,8 @@ def prequential_nf(
         "n_rules_final": n_rules_final,
         "n_rules_time": n_rules_time,
         "pred_fallbacks": pred_fallbacks,
+        **predictive_metrics(y_clean, y_pred, start=1),
+        **tracker.summary(),
     }
 
 
@@ -192,7 +200,7 @@ def prequential_efs(
     rng = np.random.default_rng(seed)
 
     correct = np.zeros(n, dtype=float)
-    acc = np.zeros(n, dtype=float)
+    acc = np.full(n, np.nan, dtype=float)
     y_pred = np.zeros(n, dtype=int)
 
     warmup = min(WARMUP, max(1, n // 10))
@@ -200,7 +208,7 @@ def prequential_efs(
         corrupt_one_label(int(y_clean[t]), n_classes, noise_rate, rng)
         for t in range(warmup)
     ], dtype=int)
-    model.fit(X[:warmup], y_observed_warmup)
+    model.fit(X[:warmup], y_observed_warmup.reshape(-1, 1))
 
     buffer_x = []
     buffer_y = []
@@ -225,18 +233,18 @@ def prequential_efs(
 
         y_pred[t] = y_hat
         correct[t] = 1.0 if y_hat == y_true else 0.0
-        acc[t] = correct[:t + 1].mean()
+        acc[t] = correct[warmup:t + 1].mean()
 
         buffer_x.append(x_t.ravel())
         buffer_y.append(y_observed)
 
         if len(buffer_y) >= BATCH_EVOLVE:
-            model.fit(np.vstack(buffer_x), np.array(buffer_y, dtype=int))
+            model.fit(
+                np.vstack(buffer_x),
+                np.array(buffer_y, dtype=int).reshape(-1, 1),
+            )
             buffer_x.clear()
             buffer_y.clear()
-
-    if n > warmup:
-        acc[:warmup] = acc[warmup]
 
     try:
         n_rules_final = int(model.n_rules())
@@ -249,6 +257,7 @@ def prequential_efs(
         "n_rules_final": n_rules_final,
         "n_rules_time": np.full(n, n_rules_final, dtype=float),
         "pred_fallbacks": int(getattr(model, "fallback_preds", 0)),
+        **predictive_metrics(y_clean, y_pred, start=warmup)
     }
 
 
@@ -317,14 +326,14 @@ def main():
         dataset_dir = BASE_OUTDIR / dataset_name
         dataset_dir.mkdir(parents=True, exist_ok=True)
 
-        for noise_rate in NOISE_RATES:
-            print(f"\n  -- Label noise: {noise_rate:.0%}")
+        for base_seed, noise_rate in [(s, r) for s in SEEDS for r in NOISE_RATES]:
+            print(f"\n  -- Label noise: {noise_rate:.0%} (seed {base_seed})")
             curves: Dict[str, np.ndarray] = {}
 
             models = instantiate_models(n_features, n_classes)
             for model_name, model in models.items():
                 print(f"    -> Model: {model_name}")
-                seed = SEEDS[0] + int(noise_rate * 100)
+                seed = base_seed + int(noise_rate * 100)
 
                 started = time.time()
                 if model_name.startswith("ENF_Unim"):
@@ -355,23 +364,35 @@ def main():
                     "model": model_name,
                     "noise": noise_rate,
                     "N": n_samples,
-                    "acc_mean": float(acc.mean()),
+                    "acc_mean": float(np.nanmean(acc)),
                     "acc_final": float(acc[-1]),
                     "n_rules_final": int(result["n_rules_final"]),
                     "time": elapsed,
+                    "seed": base_seed,
+                    "noise_type": "symmetric",
+                    "noise_level": noise_rate,
+                    **{k: v for k, v in result.items()
+                       if k not in ("accuracy", "y_pred", "n_rules_time", "n_rules_final", "pred_fallbacks")},
                 })
 
                 print(
                     f"[RESULT] dataset={dataset_name} noise={noise_rate:.0%} "
-                    f"model={model_name} Acc_mean={acc.mean():.4f} "
+                    f"model={model_name} Acc_mean={np.nanmean(acc):.4f} "
                     f"Acc_final={acc[-1]:.4f}"
                 )
 
-            plot_accuracy(dataset_name, noise_rate, curves, dataset_dir)
+            # Keep one plot per condition, using the first seed.
+            if base_seed == SEEDS[0]:
+                plot_accuracy(dataset_name, noise_rate, curves, dataset_dir)
 
     summary_path = BASE_OUTDIR / "label_noise_summary.tex"
     build_summary(summary_rows, summary_path)
     print(f"\nSummary saved to: {summary_path}")
+
+    df = add_relative_metrics(pd.DataFrame(summary_rows))
+    df.to_csv(BASE_OUTDIR / "raw_results.csv", index=False)
+    summarize_over_seeds(df).to_csv(BASE_OUTDIR / "summary_mean_std.csv", index=False)
+
     print(f"Figures saved under: {BASE_OUTDIR}")
 
 
