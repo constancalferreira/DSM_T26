@@ -162,6 +162,7 @@ class EvolvingNeuroFuzzyUnimSafe:
         min_rules_for_merge: int = 5,
         min_support_for_merge: int = 10,
         random_state: Optional[int] = None,
+        feature_weight_smoothing_beta: float = 0.0,
         **kwargs,
     ):
         self.n_features = int(n_features)
@@ -176,6 +177,9 @@ class EvolvingNeuroFuzzyUnimSafe:
         self.forget_counts = float(forget_counts)
         self.min_rules_for_merge = int(min_rules_for_merge)
         self.min_support_for_merge = int(min_support_for_merge)
+        self.feature_weight_smoothing_beta = float(feature_weight_smoothing_beta)
+        if not 0.0 <= self.feature_weight_smoothing_beta <= 1.0:
+            raise ValueError("feature_weight_smoothing_beta must be between 0 and 1")
         self.rng = np.random.default_rng(random_state)
 
         # ADPA-style global statistics
@@ -275,7 +279,17 @@ class EvolvingNeuroFuzzyUnimSafe:
         # update separability buffer and refresh feature weights from time to time
         self.sep_buffer.add(x, y)
         if self.K % 50 == 0:
-            self.current_feature_weights = self.sep_buffer.compute_feature_weights()
+            new_weights = self.sep_buffer.compute_feature_weights()
+            beta = self.feature_weight_smoothing_beta
+            if beta == 0.0:
+                # Preserve the baseline exactly, including its uniform fallback.
+                self.current_feature_weights = new_weights
+            else:
+                weights = beta * self.current_feature_weights + (1.0 - beta) * new_weights
+                max_weight = float(np.max(weights))
+                if max_weight > 0.0 and np.isfinite(max_weight):
+                    weights = weights / max_weight
+                self.current_feature_weights = weights
 
     # --------------------------------------------------------------
 
