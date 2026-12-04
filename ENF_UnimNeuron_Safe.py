@@ -2,6 +2,7 @@
 import numpy as np
 from dataclasses import dataclass
 from typing import List, Optional
+from hysteresis_module import HysteresisController
 
 # ---------------------------------------------------------------------
 # Helpers: Gaussian membership + UnimNeuron aggregation
@@ -162,6 +163,8 @@ class EvolvingNeuroFuzzyUnimSafe:
         min_rules_for_merge: int = 5,
         min_support_for_merge: int = 10,
         random_state: Optional[int] = None,
+        hysteresis_threshold: float = 0.0,
+        hysteresis_k: int = 1,
         **kwargs,
     ):
         self.n_features = int(n_features)
@@ -177,6 +180,12 @@ class EvolvingNeuroFuzzyUnimSafe:
         self.min_rules_for_merge = int(min_rules_for_merge)
         self.min_support_for_merge = int(min_support_for_merge)
         self.rng = np.random.default_rng(random_state)
+        
+        self.hysteresis_threshold = float(hysteresis_threshold)
+        self.hysteresis_k = int(hysteresis_k)
+        self._weight_hysteresis = HysteresisController(threshold=self.hysteresis_threshold, k=self.hysteresis_k)
+        
+        self.hysteresis_replacement: int = 0
 
         # ADPA-style global statistics
         self.global_mean: Optional[np.ndarray] = None
@@ -272,10 +281,16 @@ class EvolvingNeuroFuzzyUnimSafe:
         # safe local update of consequents
         self._safe_update_consequents(x, y)
 
-        # update separability buffer and refresh feature weights from time to time
+        # update separability buffer and refresh feature weights with Hysteresis module
         self.sep_buffer.add(x, y)
         if self.K % 50 == 0:
-            self.current_feature_weights = self.sep_buffer.compute_feature_weights()
+            candidate_w = self.sep_buffer.compute_feature_weights() # compute candidate_w first
+            self.current_feature_weights, replaced = self._weight_hysteresis.apply(
+                self.current_feature_weights,
+                candidate_w
+            ) # candidate_w only assigned to current_feature_weights if mean(|candidate_w - current_feature_weights|) > hysteresis_threshold for hysteresis_k consecutive refreshes
+            if replaced:
+                self.hysteresis_replacement += 1
 
     # --------------------------------------------------------------
 

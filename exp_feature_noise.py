@@ -28,12 +28,14 @@ from pathlib import Path
 from typing import Any, Dict, List
 
 import numpy as np
+import pandas as pd
 import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 from exp_sota_comparison import load_stream_to_numpy, min_max_scale
+from metrics import add_relative_metrics, summarize_over_seeds
 
 from exp_label_noise import (
     DATASETS,
@@ -46,7 +48,7 @@ from exp_label_noise import (
 
 BASE_OUTDIR = Path("results_feature_noise")
 
-SIGMAS = [0.0, 0.1, 0.2, 0.4]
+SIGMAS = [0.2]
 SEEDS = [42]
 PLOT_DPI = 300
 
@@ -103,18 +105,18 @@ def plot_clean_vs_noisy(dataset_name: str, X_clean: np.ndarray, X_noisy: np.ndar
     plt.close(fig)
 
 
-def plot_accuracy(dataset_name: str, sigma: float, curves: Dict[str, np.ndarray], outdir: Path):
+def plot_accuracy(dataset_name: str, noise_mode: str, sigma: float, label_rate: float, curves: Dict[str, np.ndarray], outdir: Path):
     fig, ax = plt.subplots(figsize=(7.0, 4.0))
     for model_name, acc in curves.items():
         ax.plot(np.arange(len(acc)), acc, label=model_name, linewidth=1.1)
-    ax.set_title(f"{dataset_name} - Gaussian feature noise sigma={sigma}")
+    ax.set_title(f"{dataset_name} - Mode={noise_mode}, sigma={sigma}, label_rate= {label_rate}")
     ax.set_xlabel("Time step")
     ax.set_ylabel("Prequential accuracy")
     ax.set_ylim(0.0, 1.0)
     ax.grid(alpha=0.30)
     ax.legend(fontsize=7, ncol=2)
     fig.tight_layout()
-    fig.savefig(outdir / f"{dataset_name}_feature_noise_s{int(sigma * 100):02d}.png", dpi=PLOT_DPI)
+    fig.savefig(outdir / f"{dataset_name}_{noise_mode}_s{int(sigma * 100):02d}_l{int(float(label_rate * 100)):02d}.png", dpi=PLOT_DPI)
     plt.close(fig)
 
 
@@ -152,12 +154,16 @@ def build_summary(rows: List[Dict[str, Any]], outpath: Path):
 
 
 def save_csv(rows: List[Dict[str, Any]], outpath: Path):
-    cols = ["dataset", "model", "sigma", "seed", "N", "acc_mean", "acc_final",
-            "n_rules_final", "time_s", "noise_std_emp", "frac_out_of_unit"]
+    cols = ["dataset", "model", "noise_mode", "sigma", "label_rate",
+            "hysteresis_threshold", "hysteresis_k", "seed", "N",
+            "acc_mean", "acc_final", "n_rules_final", "time_s",
+            "noise_std_emp", "frac_out_of_unit", "acc", "macro_f1",
+            "rules_created", "rules_removed", "churn_per_1000",
+            "w_l1_mean", "w_rule_corr", "ms_per_sample"]
     with open(outpath, "w", encoding="utf-8") as f:
         f.write(",".join(cols) + "\n")
         for r in rows:
-            f.write(",".join(str(r[c]) for c in cols) + "\n")
+            f.write(",".join(str(r.get(c, "")) for c in cols) + "\n")
 
 
 def main():
@@ -168,10 +174,17 @@ def main():
     parser.add_argument("--models", nargs="+", default=None, help="subset of model names (default: all)")
     parser.add_argument("--n-max", type=int, default=None, help="override stream length (for quick tests)")
     parser.add_argument("--outdir", type=Path, default=BASE_OUTDIR)
+    parser.add_argument("--noise-mode", choices=["clean", "feature", "label", "both"], default="clean", help="clean: no feature or label noise; feature: add Gaussian noise to X; label: flip training labels; both: apply both")
+    parser.add_argument("--label-rate", type=float, default=0.20, help="Symmetric label-noise rate used in 'label' and 'both' modes (default: 0.20)")
+    parser.add_argument("--hysteresis-threshold", type=float, default=0.0)
+    parser.add_argument("--hysteresis-k", type=int, default=1)
     args = parser.parse_args()
 
-    if 0.0 not in args.sigmas:
-        args.sigmas = [0.0] + list(args.sigmas)
+    if args.noise_mode in ("clean", "label"):
+        sigmas_to_run = [0.0]
+    else:
+        sigmas_to_run = list(args.sigmas)
+    
     args.outdir.mkdir(parents=True, exist_ok=True)
     rows: List[Dict[str, Any]] = []
 
@@ -189,49 +202,90 @@ def main():
         for seed in args.seeds:
             Z = draw_feature_noise(X_clean.shape, seed)  # same Z for every sigma
 
-            for sigma in args.sigmas:
-                X_noisy = add_gaussian_feature_noise(X_clean, Z, sigma)
-                check = noise_sanity_check(X_clean, X_noisy)
-                print(f"\n  -- seed={seed} sigma={sigma}  "
-                      f"(empirical noise std={check['empirical_std']:.4f}, "
-                      f"out of [0,1]={check['frac_out_of_unit']:.1%})")
-                print_clean_vs_noisy(X_clean, X_noisy)
-                if seed == args.seeds[0] and sigma > 0.0:
-                    plot_clean_vs_noisy(dataset_name, X_clean, X_noisy, y, sigma, dataset_dir)
+            for sigma in sigmas_to_run:
+                if args.noise_mode == "clean":
+                    X_noisy = X_clean.copy()
+                    eff_label_rate = 0.0
+                    eff_sigma = 0.0
+                elif args.noise_mode == "feature":
+                    X_noisy = add_gaussian_feature_noise(X_clean, Z, sigma)
+                    eff_label_rate = 0.0
+                    eff_sigma = sigma
+                elif args.noise_mode == "label":
+                    X_noisy = X_clean.copy()
+                    eff_label_rate = float(args.label_rate)
+                    eff_sigma = 0.0
+                else:  # "both"
+                    X_noisy = add_gaussian_feature_noise(X_clean, Z, sigma)
+                    eff_label_rate = float(args.label_rate)
+                    eff_sigma = sigma
+
+                
+                if args.noise_mode in ("feature", "both"):
+                    check = noise_sanity_check(X_clean, X_noisy)
+                    print(f"\n  -- mode={args.noise_mode} seed={seed} sigma={eff_sigma} label_rate={eff_label_rate:.2f}  "
+                          f"(empirical noise std={check['empirical_std']:.4f}, "
+                          f"out of [0,1]={check['frac_out_of_unit']:.1%})")
+                    print_clean_vs_noisy(X_clean, X_noisy)
+                    if seed == args.seeds[0] and eff_sigma > 0.0:
+                        plot_clean_vs_noisy(dataset_name, X_clean, X_noisy, y, eff_sigma, dataset_dir)
+                else:
+                    check = {"empirical_std": 0.0, "frac_out_of_unit": 0.0}
+                    print(f"\n  -- mode={args.noise_mode} seed={seed} sigma={eff_sigma} label_rate={eff_label_rate:.2f}")
 
                 curves: Dict[str, np.ndarray] = {}
-                models = instantiate_models(n_features, n_classes)
+                models = instantiate_models(
+                    n_features,
+                    n_classes,
+                    hysteresis_threshold=args.hysteresis_threshold,
+                    hysteresis_k=args.hysteresis_k,
+                )
                 if args.models:
                     models = {k: v for k, v in models.items() if k in args.models}
 
                 for model_name, model in models.items():
-                    desc = f"{model_name} ({dataset_name}, sigma={sigma}, seed={seed})"
+                    desc = f"{model_name} ({dataset_name}, mode={args.noise_mode}, sigma={sigma}, lbl={eff_label_rate:.2f}, seed={seed})"
                     started = time.time()
                     loop = prequential_nf if model_name.startswith("ENF_Unim") else prequential_efs
-                    result = loop(model, X_noisy, y, 0.0, seed, desc)  # label noise = 0
+                    result = loop(model, X_noisy, y, eff_label_rate, seed, desc)
                     elapsed = time.time() - started
+
+                    extra_metrics = {
+                        k: v
+                        for k, v in result.items()
+                        if k not in ("accuracy", "y_pred", "n_rules_time", "n_rules_final", "pred_fallbacks")
+                    }
 
                     acc = result["accuracy"]
                     curves[model_name] = acc
                     rows.append({
-                        "dataset": dataset_name, "model": model_name, "sigma": sigma,
-                        "seed": seed, "N": n_samples,
+                        "dataset": dataset_name, "model": model_name,
+                        "noise_mode": args.noise_mode, "noise_type": args.noise_mode,
+                        "sigma": sigma, "noise_level": sigma if args.noise_mode in ("feature", "both") else eff_label_rate,
+                        "hysteresis_threshold": args.hysteresis_threshold, "hysteresis_k": args.hysteresis_k,
+                        "label_rate": eff_label_rate if args.noise_mode in ("label", "both") else 0.0,
+                        "seed": seed,"N": n_samples,
                         "acc_mean": float(acc.mean()), "acc_final": float(acc[-1]),
                         "n_rules_final": int(result["n_rules_final"]),
                         "time_s": round(elapsed, 3),
                         "noise_std_emp": round(check["empirical_std"], 5),
                         "frac_out_of_unit": round(check["frac_out_of_unit"], 5),
+                        **extra_metrics,
                     })
                     print(f"[RESULT] {desc} Acc_mean={acc.mean():.4f} Acc_final={acc[-1]:.4f} "
                           f"rules={result['n_rules_final']}")
 
                 if seed == args.seeds[0]:
-                    plot_accuracy(dataset_name, sigma, curves, dataset_dir)
+                    plot_accuracy(dataset_name, args.noise_mode, eff_sigma, eff_label_rate, curves, dataset_dir)
 
     save_csv(rows, args.outdir / "feature_noise_results.csv")
     build_summary(rows, args.outdir / "feature_noise_summary.tex")
     print(f"\nResults saved under: {args.outdir}")
 
+    if rows:
+        df = add_relative_metrics(pd.DataFrame(rows))
+        df.to_csv(args.outdir / "raw_results.csv", index=False)
+        summarize_over_seeds(df, group=("dataset", "noise_mode", "sigma", "label_rate", "model"),).to_csv(args.outdir / "summary_mean_std.csv", index=False)
 
 if __name__ == "__main__":
     main()

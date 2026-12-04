@@ -78,7 +78,12 @@ STREAM_LENGTHS = {
 }
 
 
-def instantiate_models(n_features: int, n_classes: int) -> Dict[str, Any]:
+def instantiate_models(
+        n_features: int,
+        n_classes: int,
+        hysteresis_threshold: float = 0.0,
+        hysteresis_k: int = 1,
+    ) -> Dict[str, Any]:
     return {
         "ENF_Unim_Safe": EvolvingNeuroFuzzyUnimSafe(
             n_features=n_features,
@@ -88,6 +93,8 @@ def instantiate_models(n_features: int, n_classes: int) -> Dict[str, Any]:
             min_firing_for_update=0.05,
             tau_merge=0.62,
             drift_sensitivity=0.35,
+            hysteresis_threshold=hysteresis_threshold,
+            hysteresis_k=hysteresis_k,
         ),
         "ENF_Unim_PA": EvolvingNeuroFuzzyUnimPA(
             n_features=n_features,
