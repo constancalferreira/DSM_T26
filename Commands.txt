@@ -96,3 +96,22 @@ Example: M2 + M3 + M4 with both feature and label noise:
 python exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --confidence-shrinkage --module4 on --hysteresis-threshold 0.02 --hysteresis-k 2 --noise-mode both --sigmas 0.2 --label-rate 0.20 --seeds 42 --outdir results_m2_m3_m4/both_noise
 
 For several seeds, replace --seeds 42 with e.g. --seeds 42 43 44 45 46.
+
+Module 5 (local-weight refresh):
+
+Module 5 is off by default (local_refresh_eta = 0, identical to the original Safe).
+To enable it, use --local-refresh-eta 0.2
+At each global weight refresh, every rule nudges its stored
+weights toward the global vector: r.w <- r.w + eta * (w_global - r.w).
+
+Clean (no noise):
+python exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode clean --seeds 42 --local-refresh-eta 0.2 --outdir results_m5/clean
+
+Feature noise only (sigma = 0.2):
+python exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode feature --sigmas 0.2 --seeds 42 --local-refresh-eta 0.2 --outdir results_m5/feature_only
+
+Label noise only (20%):
+python exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode label --label-rate 0.20 --seeds 42 --local-refresh-eta 0.2 --outdir results_m5/label_only
+
+Both (sigma = 0.2 + 20% label noise):
+python exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode both --sigmas 0.2 --label-rate 0.20 --seeds 42 --local-refresh-eta 0.2 --outdir results_m5/both_noise

@@ -5,6 +5,7 @@ from typing import List, Optional
 from confidence_shrinkage import ConfidenceShrinkage
 from hysteresis_module import HysteresisController
 from module4_weighted_novelty import Module4WeightedNovelty
+from local_weight_refresh import LocalWeightRefresh
 
 # ---------------------------------------------------------------------
 # Helpers: Gaussian membership + UnimNeuron aggregation
@@ -197,6 +198,7 @@ class EvolvingNeuroFuzzyUnimSafe:
         hysteresis_k: int = 1,
         weighted_novelty: bool = False,
         confidence_shrinkage: bool = False,
+        local_refresh_eta: float = 0.0,
         **kwargs,
     ):
         self.n_features = int(n_features)
@@ -222,6 +224,11 @@ class EvolvingNeuroFuzzyUnimSafe:
         self._module4 = (
             Module4WeightedNovelty() if self.weighted_novelty else None
         )
+
+        # Module 5: local-weight refresh (eta = 0 -> baseline)
+        self.local_refresh_eta = float(local_refresh_eta)
+        self._local_refresh = LocalWeightRefresh(self.local_refresh_eta)
+        self.local_refresh_count: int = 0
 
         # ADPA-style global statistics
         self.global_mean: Optional[np.ndarray] = None
@@ -345,7 +352,11 @@ class EvolvingNeuroFuzzyUnimSafe:
                 candidate_w
             ) # candidate_w only assigned to current_feature_weights if mean(|candidate_w - current_feature_weights|) > hysteresis_threshold for hysteresis_k consecutive refreshes
             if replaced:
-                self.hysteresis_replacement += 1
+                self.hysteresis_replacement += 1   
+            # Module 5: nudge every rule's stored weights toward the global vector
+            if self._local_refresh.enabled:
+                self._local_refresh.apply(self.rules, self.current_feature_weights)
+                self.local_refresh_count += 1
 
     # --------------------------------------------------------------
 

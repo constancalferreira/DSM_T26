@@ -154,7 +154,7 @@ def build_summary(rows: List[Dict[str, Any]], outpath: Path):
 
 
 def save_csv(rows: List[Dict[str, Any]], outpath: Path):
-    cols = ["dataset", "model", "confidence_shrinkage", "weighted_novelty", "noise_mode", "sigma", "label_rate",
+    cols = ["dataset", "model", "confidence_shrinkage", "weighted_novelty", "local_refresh_eta", "noise_mode", "sigma", "label_rate",
             "hysteresis_threshold", "hysteresis_k", "seed", "N",
             "acc_mean", "acc_final", "n_rules_final", "time_s",
             "noise_std_emp", "frac_out_of_unit", "acc", "macro_f1",
@@ -180,6 +180,7 @@ def main():
     parser.add_argument("--hysteresis-threshold", type=float, default=0.0)
     parser.add_argument("--hysteresis-k", type=int, default=1)
     parser.add_argument("--confidence-shrinkage",action="store_true",help="enable Module 2 confidence shrinkage for ENF_Unim_Safe")
+    parser.add_argument("--local-refresh-eta", type=float, default=0.0, help="Module 5 local-weight refresh rate for ENF_Unim_Safe (0 = off; proposal value: 0.2)")
     args = parser.parse_args()
 
     args.outdir = args.outdir or (
@@ -253,6 +254,7 @@ def main():
                     hysteresis_k=args.hysteresis_k,
                     weighted_novelty=args.module4 == "on",
                     confidence_shrinkage=args.confidence_shrinkage,
+                    local_refresh_eta=args.local_refresh_eta,
                 )
                 if args.models:
                     models = {k: v for k, v in models.items() if k in args.models}
@@ -264,6 +266,8 @@ def main():
                         result_model_name += "_M4"
                     if is_safe and args.confidence_shrinkage:
                         result_model_name += "_M2"
+                    if is_safe and args.local_refresh_eta > 0:
+                        result_model_name += "_M5"                        
                     if not is_safe:
                         result_model_name = model_name
                     desc = f"{result_model_name} ({dataset_name}, mode={args.noise_mode}, sigma={sigma}, lbl={eff_label_rate:.2f}, seed={seed})"
@@ -288,6 +292,7 @@ def main():
                         "weighted_novelty": bool(
                             is_safe and args.module4 == "on"
                         ),
+                        "local_refresh_eta": args.local_refresh_eta if is_safe else 0.0,                        
                         "noise_mode": args.noise_mode, "noise_type": args.noise_mode,
                         "sigma": sigma, "noise_level": sigma if args.noise_mode in ("feature", "both") else eff_label_rate,
                         "hysteresis_threshold": args.hysteresis_threshold, "hysteresis_k": args.hysteresis_k,
