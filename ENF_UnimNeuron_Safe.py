@@ -3,6 +3,7 @@ import numpy as np
 from dataclasses import dataclass
 from typing import List, Optional
 from hysteresis_module import HysteresisController
+from module4_weighted_novelty import Module4WeightedNovelty
 
 # ---------------------------------------------------------------------
 # Helpers: Gaussian membership + UnimNeuron aggregation
@@ -165,6 +166,7 @@ class EvolvingNeuroFuzzyUnimSafe:
         random_state: Optional[int] = None,
         hysteresis_threshold: float = 0.0,
         hysteresis_k: int = 1,
+        weighted_novelty: bool = False,
         **kwargs,
     ):
         self.n_features = int(n_features)
@@ -186,6 +188,10 @@ class EvolvingNeuroFuzzyUnimSafe:
         self._weight_hysteresis = HysteresisController(threshold=self.hysteresis_threshold, k=self.hysteresis_k)
         
         self.hysteresis_replacement: int = 0
+        self.weighted_novelty = bool(weighted_novelty)
+        self._module4 = (
+            Module4WeightedNovelty() if self.weighted_novelty else None
+        )
 
         # ADPA-style global statistics
         self.global_mean: Optional[np.ndarray] = None
@@ -256,8 +262,23 @@ class EvolvingNeuroFuzzyUnimSafe:
 
         # decide whether to create new rule or adapt nearest
         centers = np.stack([r.center for r in self.rules], axis=0)
-        dist_centers = np.max(np.abs(centers - self.global_mean), axis=1)
-        dist_x = float(np.max(np.abs(x - self.global_mean)))
+        if self._module4 is None:
+            dist_centers = np.max(
+                np.abs(centers - self.global_mean),
+                axis=1,
+            )
+            dist_x = float(np.max(np.abs(x - self.global_mean)))
+        else:
+            (
+                dist_centers,
+                dist_x,
+                weighted_chebyshev_distances,
+            ) = self._module4.distances(
+                x=x,
+                centers=centers,
+                global_mean=self.global_mean,
+                feature_weights=self.current_feature_weights,
+            )
 
         if float(np.min(dist_centers)) > dist_x or float(np.max(dist_centers)) < dist_x:
             # new region -> create rule
@@ -265,7 +286,10 @@ class EvolvingNeuroFuzzyUnimSafe:
             self._maybe_merge_last_rule()
         else:
             # adapt nearest rule
-            cheb = np.max(np.abs(centers - x), axis=1)
+            if self._module4 is None:
+                cheb = np.max(np.abs(centers - x), axis=1)
+            else:
+                cheb = weighted_chebyshev_distances
             idx = int(np.argmin(cheb))
             V = float(cheb[idx])
             if V < SIGMAg:

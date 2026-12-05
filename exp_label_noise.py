@@ -83,18 +83,17 @@ def instantiate_models(
         n_classes: int,
         hysteresis_threshold: float = 0.0,
         hysteresis_k: int = 1,
+        weighted_novelty: bool = False,
     ) -> Dict[str, Any]:
-    return {
+    models = {
         "ENF_Unim_Safe": EvolvingNeuroFuzzyUnimSafe(
             n_features=n_features,
             n_classes=n_classes,
             max_rules=5,
-            safe_threshold=0.07,
-            min_firing_for_update=0.05,
             tau_merge=0.62,
-            drift_sensitivity=0.35,
             hysteresis_threshold=hysteresis_threshold,
             hysteresis_k=hysteresis_k,
+            weighted_novelty=weighted_novelty,
         ),
         "ENF_Unim_PA": EvolvingNeuroFuzzyUnimPA(
             n_features=n_features,
@@ -112,6 +111,7 @@ def instantiate_models(
         "Simpl_eTS": SafeEFSWrapper(Simpl_eTS(), name="Simpl_eTS"),
         "eMG": SafeEFSWrapper(eMG(), name="eMG"),
     }
+    return models
 
 
 def corrupt_one_label(

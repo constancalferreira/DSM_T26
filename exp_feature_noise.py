@@ -154,7 +154,7 @@ def build_summary(rows: List[Dict[str, Any]], outpath: Path):
 
 
 def save_csv(rows: List[Dict[str, Any]], outpath: Path):
-    cols = ["dataset", "model", "noise_mode", "sigma", "label_rate",
+    cols = ["dataset", "model", "weighted_novelty", "noise_mode", "sigma", "label_rate",
             "hysteresis_threshold", "hysteresis_k", "seed", "N",
             "acc_mean", "acc_final", "n_rules_final", "time_s",
             "noise_std_emp", "frac_out_of_unit", "acc", "macro_f1",
@@ -176,9 +176,13 @@ def main():
     parser.add_argument("--outdir", type=Path, default=BASE_OUTDIR)
     parser.add_argument("--noise-mode", choices=["clean", "feature", "label", "both"], default="clean", help="clean: no feature or label noise; feature: add Gaussian noise to X; label: flip training labels; both: apply both")
     parser.add_argument("--label-rate", type=float, default=0.20, help="Symmetric label-noise rate used in 'label' and 'both' modes (default: 0.20)")
+    parser.add_argument("--module4", choices=["on", "off"], default="off", help="enable or disable Module 4 weighted novelty distances for ENF_Unim_Safe")
     parser.add_argument("--hysteresis-threshold", type=float, default=0.0)
     parser.add_argument("--hysteresis-k", type=int, default=1)
     args = parser.parse_args()
+
+    if args.module4 == "on" and args.models and "ENF_Unim_Safe" not in args.models:
+        parser.error("--module4 on requires ENF_Unim_Safe in --models.")
 
     if args.noise_mode in ("clean", "label"):
         sigmas_to_run = [0.0]
@@ -239,12 +243,18 @@ def main():
                     n_classes,
                     hysteresis_threshold=args.hysteresis_threshold,
                     hysteresis_k=args.hysteresis_k,
+                    weighted_novelty=args.module4 == "on",
                 )
                 if args.models:
                     models = {k: v for k, v in models.items() if k in args.models}
 
                 for model_name, model in models.items():
-                    desc = f"{model_name} ({dataset_name}, mode={args.noise_mode}, sigma={sigma}, lbl={eff_label_rate:.2f}, seed={seed})"
+                    result_model_name = (
+                        "ENF_Unim_Safe_M4"
+                        if model_name == "ENF_Unim_Safe" and args.module4 == "on"
+                        else model_name
+                    )
+                    desc = f"{result_model_name} ({dataset_name}, mode={args.noise_mode}, sigma={sigma}, lbl={eff_label_rate:.2f}, seed={seed})"
                     started = time.time()
                     loop = prequential_nf if model_name.startswith("ENF_Unim") else prequential_efs
                     result = loop(model, X_noisy, y, eff_label_rate, seed, desc)
@@ -257,9 +267,12 @@ def main():
                     }
 
                     acc = result["accuracy"]
-                    curves[model_name] = acc
+                    curves[result_model_name] = acc
                     rows.append({
-                        "dataset": dataset_name, "model": model_name,
+                        "dataset": dataset_name, "model": result_model_name,
+                        "weighted_novelty": bool(
+                            model_name == "ENF_Unim_Safe" and args.module4 == "on"
+                        ),
                         "noise_mode": args.noise_mode, "noise_type": args.noise_mode,
                         "sigma": sigma, "noise_level": sigma if args.noise_mode in ("feature", "both") else eff_label_rate,
                         "hysteresis_threshold": args.hysteresis_threshold, "hysteresis_k": args.hysteresis_k,
