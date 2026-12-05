@@ -63,3 +63,36 @@ python exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --model
 
 Safe + Module 4 only:
 python exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --module4 on --noise-mode both --sigmas 0.2 --label-rate 0.20 --seeds 42 --outdir results_m4/both_noise
+
+
+Confidence shrinkage (Module 2):
+
+Module 2 is off unless --confidence-shrinkage is supplied. The following
+commands run M2 by itself; they use the same datasets and seed as the
+comparisons above, with a separate output folder for each noise condition.
+When M2 is enabled, confidence_history.csv records one diagnostic row per
+weight refresh, including sample_step, n_min, c_n, c_s, and c.
+
+Clean (no noise):
+python exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --confidence-shrinkage --noise-mode clean --seeds 42 --outdir results_m2/clean
+
+Feature noise only (sigma = 0.2):
+python exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --confidence-shrinkage --noise-mode feature --sigmas 0.2 --seeds 42 --outdir results_m2/feature_only
+
+Label noise only (20%):
+python exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --confidence-shrinkage --noise-mode label --label-rate 0.20 --seeds 42 --outdir results_m2/label_only
+
+Both (sigma = 0.2 + 20% label noise):
+python exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --confidence-shrinkage --noise-mode both --sigmas 0.2 --label-rate 0.20 --seeds 42 --outdir results_m2/both_noise
+
+To combine M2 with the other modules, add the relevant arguments to any
+command above:
+
+- M2 + M3: --hysteresis-threshold 0.02 --hysteresis-k 2
+- M2 + M4: --module4 on
+- M2 + M3 + M4: --module4 on --hysteresis-threshold 0.02 --hysteresis-k 2
+
+Example: M2 + M3 + M4 with both feature and label noise:
+python exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --confidence-shrinkage --module4 on --hysteresis-threshold 0.02 --hysteresis-k 2 --noise-mode both --sigmas 0.2 --label-rate 0.20 --seeds 42 --outdir results_m2_m3_m4/both_noise
+
+For several seeds, replace --seeds 42 with e.g. --seeds 42 43 44 45 46.

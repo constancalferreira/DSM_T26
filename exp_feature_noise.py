@@ -154,7 +154,7 @@ def build_summary(rows: List[Dict[str, Any]], outpath: Path):
 
 
 def save_csv(rows: List[Dict[str, Any]], outpath: Path):
-    cols = ["dataset", "model", "weighted_novelty", "noise_mode", "sigma", "label_rate",
+    cols = ["dataset", "model", "confidence_shrinkage", "weighted_novelty", "noise_mode", "sigma", "label_rate",
             "hysteresis_threshold", "hysteresis_k", "seed", "N",
             "acc_mean", "acc_final", "n_rules_final", "time_s",
             "noise_std_emp", "frac_out_of_unit", "acc", "macro_f1",
@@ -173,13 +173,20 @@ def main():
     parser.add_argument("--datasets", nargs="+", default=list(DATASETS.keys()))
     parser.add_argument("--models", nargs="+", default=None, help="subset of model names (default: all)")
     parser.add_argument("--n-max", type=int, default=None, help="override stream length (for quick tests)")
-    parser.add_argument("--outdir", type=Path, default=BASE_OUTDIR)
+    parser.add_argument("--outdir", type=Path, default=None)
     parser.add_argument("--noise-mode", choices=["clean", "feature", "label", "both"], default="clean", help="clean: no feature or label noise; feature: add Gaussian noise to X; label: flip training labels; both: apply both")
     parser.add_argument("--label-rate", type=float, default=0.20, help="Symmetric label-noise rate used in 'label' and 'both' modes (default: 0.20)")
     parser.add_argument("--module4", choices=["on", "off"], default="off", help="enable or disable Module 4 weighted novelty distances for ENF_Unim_Safe")
     parser.add_argument("--hysteresis-threshold", type=float, default=0.0)
     parser.add_argument("--hysteresis-k", type=int, default=1)
+    parser.add_argument("--confidence-shrinkage",action="store_true",help="enable Module 2 confidence shrinkage for ENF_Unim_Safe")
     args = parser.parse_args()
+
+    args.outdir = args.outdir or (
+        BASE_OUTDIR.with_name(f"{BASE_OUTDIR.name}_m2")
+        if args.confidence_shrinkage
+        else BASE_OUTDIR
+    )
 
     if args.module4 == "on" and args.models and "ENF_Unim_Safe" not in args.models:
         parser.error("--module4 on requires ENF_Unim_Safe in --models.")
@@ -191,6 +198,7 @@ def main():
     
     args.outdir.mkdir(parents=True, exist_ok=True)
     rows: List[Dict[str, Any]] = []
+    confidence_history_rows: List[Dict[str, Any]] = []
 
     for dataset_name in args.datasets:
         print(f"\n=== DATASET: {dataset_name} ===")
@@ -244,16 +252,20 @@ def main():
                     hysteresis_threshold=args.hysteresis_threshold,
                     hysteresis_k=args.hysteresis_k,
                     weighted_novelty=args.module4 == "on",
+                    confidence_shrinkage=args.confidence_shrinkage,
                 )
                 if args.models:
                     models = {k: v for k, v in models.items() if k in args.models}
 
                 for model_name, model in models.items():
-                    result_model_name = (
-                        "ENF_Unim_Safe_M4"
-                        if model_name == "ENF_Unim_Safe" and args.module4 == "on"
-                        else model_name
-                    )
+                    is_safe = model_name == "ENF_Unim_Safe"
+                    result_model_name = "ENF_Unim_Safe"
+                    if is_safe and args.module4 == "on":
+                        result_model_name += "_M4"
+                    if is_safe and args.confidence_shrinkage:
+                        result_model_name += "_M2"
+                    if not is_safe:
+                        result_model_name = model_name
                     desc = f"{result_model_name} ({dataset_name}, mode={args.noise_mode}, sigma={sigma}, lbl={eff_label_rate:.2f}, seed={seed})"
                     started = time.time()
                     loop = prequential_nf if model_name.startswith("ENF_Unim") else prequential_efs
@@ -270,8 +282,11 @@ def main():
                     curves[result_model_name] = acc
                     rows.append({
                         "dataset": dataset_name, "model": result_model_name,
+                        "confidence_shrinkage": bool(
+                            is_safe and args.confidence_shrinkage
+                        ),
                         "weighted_novelty": bool(
-                            model_name == "ENF_Unim_Safe" and args.module4 == "on"
+                            is_safe and args.module4 == "on"
                         ),
                         "noise_mode": args.noise_mode, "noise_type": args.noise_mode,
                         "sigma": sigma, "noise_level": sigma if args.noise_mode in ("feature", "both") else eff_label_rate,
@@ -285,6 +300,19 @@ def main():
                         "frac_out_of_unit": round(check["frac_out_of_unit"], 5),
                         **extra_metrics,
                     })
+                    if is_safe and args.confidence_shrinkage:
+                        confidence_history_rows.extend(
+                            {
+                                "dataset": dataset_name,
+                                "model": result_model_name,
+                                "noise_mode": args.noise_mode,
+                                "sigma": sigma,
+                                "label_rate": eff_label_rate,
+                                "seed": seed,
+                                **diagnostics,
+                            }
+                            for diagnostics in model.sep_buffer.confidence_history
+                        )
                     print(f"[RESULT] {desc} Acc_mean={acc.mean():.4f} Acc_final={acc[-1]:.4f} "
                           f"rules={result['n_rules_final']}")
 
@@ -293,6 +321,10 @@ def main():
 
     save_csv(rows, args.outdir / "feature_noise_results.csv")
     build_summary(rows, args.outdir / "feature_noise_summary.tex")
+    if confidence_history_rows:
+        history_path = args.outdir / "confidence_history.csv"
+        pd.DataFrame(confidence_history_rows).to_csv(history_path, index=False)
+        print(f"Confidence diagnostics saved under: {history_path}")
     print(f"\nResults saved under: {args.outdir}")
 
     if rows:

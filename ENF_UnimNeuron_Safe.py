@@ -2,6 +2,7 @@
 import numpy as np
 from dataclasses import dataclass
 from typing import List, Optional
+from confidence_shrinkage import ConfidenceShrinkage
 from hysteresis_module import HysteresisController
 from module4_weighted_novelty import Module4WeightedNovelty
 
@@ -70,26 +71,54 @@ class FeatureSeparabilityBuffer:
     weights per feature using a between/within-class variance ratio.
     """
 
-    def __init__(self, n_features: int, buffer_size: int = 200):
+    def __init__(
+        self,
+        n_features: int,
+        buffer_size: int = 200,
+        confidence_shrinkage: bool = False,
+    ):
         self.n_features = int(n_features)
         self.buffer_size = int(buffer_size)
+        self.confidence_shrinkage = bool(confidence_shrinkage)
+        self._confidence_shrinkage = ConfidenceShrinkage()
         self.X: List[np.ndarray] = []
         self.y: List[int] = []
+        self.n_seen = 0
+        self.confidence_history: List[dict] = []
 
     def add(self, x: np.ndarray, y: int) -> None:
         x = np.asarray(x, dtype=float).ravel()
         self.X.append(x)
         self.y.append(int(y))
+        self.n_seen += 1
         if len(self.X) > self.buffer_size:
             self.X.pop(0)
             self.y.pop(0)
 
     def compute_feature_weights(self) -> np.ndarray:
-        if len(self.X) < 10:
+        X = (
+            np.stack(self.X, axis=0)
+            if self.X
+            else np.empty((0, self.n_features), dtype=float)
+        )
+        y = np.asarray(self.y, dtype=int)
+        weights = self._compute_weights(X, y)
+        weights, diagnostics = self._confidence_shrinkage.apply(
+            weights,
+            X,
+            y,
+            self._compute_weights,
+            enabled=self.confidence_shrinkage,
+        )
+        if diagnostics is not None:
+            diagnostics["sample_step"] = self.n_seen
+            self.confidence_history.append(diagnostics)
+        return weights
+
+    def _compute_weights(self, X: np.ndarray, y: np.ndarray) -> np.ndarray:
+        if X.shape[0] < 10:
             return np.ones(self.n_features, dtype=float) / float(self.n_features)
 
-        X = np.stack(self.X, axis=0)
-        y = np.asarray(self.y, dtype=int)
         classes = np.unique(y)
         if classes.size < 2:
             return np.ones(self.n_features, dtype=float) / float(self.n_features)
@@ -167,6 +196,7 @@ class EvolvingNeuroFuzzyUnimSafe:
         hysteresis_threshold: float = 0.0,
         hysteresis_k: int = 1,
         weighted_novelty: bool = False,
+        confidence_shrinkage: bool = False,
         **kwargs,
     ):
         self.n_features = int(n_features)
@@ -205,6 +235,7 @@ class EvolvingNeuroFuzzyUnimSafe:
         self.sep_buffer = FeatureSeparabilityBuffer(
             n_features=self.n_features,
             buffer_size=buffer_size_separability,
+            confidence_shrinkage=confidence_shrinkage,
         )
         self.current_feature_weights = np.ones(self.n_features, dtype=float) / float(self.n_features)
 

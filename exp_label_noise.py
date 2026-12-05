@@ -84,6 +84,7 @@ def instantiate_models(
         hysteresis_threshold: float = 0.0,
         hysteresis_k: int = 1,
         weighted_novelty: bool = False,
+        confidence_shrinkage: bool = False,
     ) -> Dict[str, Any]:
     models = {
         "ENF_Unim_Safe": EvolvingNeuroFuzzyUnimSafe(
@@ -94,6 +95,7 @@ def instantiate_models(
             hysteresis_threshold=hysteresis_threshold,
             hysteresis_k=hysteresis_k,
             weighted_novelty=weighted_novelty,
+            confidence_shrinkage=confidence_shrinkage,
         ),
         "ENF_Unim_PA": EvolvingNeuroFuzzyUnimPA(
             n_features=n_features,
