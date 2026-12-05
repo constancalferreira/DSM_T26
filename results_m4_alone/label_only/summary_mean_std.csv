@@ -1,0 +1,5 @@
+dataset,noise_mode,sigma,label_rate,model,acc_mean,acc_std,macro_f1_mean,macro_f1_std,delta_acc_mean,delta_acc_std,w_l1_mean_mean,w_l1_mean_std,w_rule_corr_mean,w_rule_corr_std,rules_final_mean,rules_final_std,inflation_ratio_mean,inflation_ratio_std,churn_per_1000_mean,churn_per_1000_std,ms_per_sample_mean,ms_per_sample_std
+Bananas_real,label,0.0,0.2,ENF_Unim_Safe,0.5191038207641528,,0.4894380043551748,,,,0.5429138231158278,,-0.06946538877996021,,5.0,,,,1737.8,,0.2768290599691682,
+Bananas_real,label,0.0,0.2,ENF_Unim_Safe_M4,0.5211042208441689,,0.48845086812335303,,,,0.5429138231158278,,0.029550265230575905,,5.0,,,,1398.2,,0.3056736199934676,
+ConceptDrift_Agrawal,label,0.0,0.2,ENF_Unim_Safe,0.6735673567356736,,0.40598356681387515,,,,1.8219679023364903,,0.007896419502879257,,5.0,,,,1850.9,,0.26291414998922846,
+ConceptDrift_Agrawal,label,0.0,0.2,ENF_Unim_Safe_M4,0.6735673567356736,,0.40598356681387515,,,,1.8219679023364903,,0.21911336470281254,,5.0,,,,1782.5,,0.2899885799968615,

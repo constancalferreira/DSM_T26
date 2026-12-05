@@ -5,3 +5,4 @@ river
 evolvingfuzzysystems
 scipy
 scikit-posthocs
+scikit-learn

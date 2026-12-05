@@ -41,6 +41,7 @@ from exp_sota_comparison import (
     min_max_scale,
 )
 from ENF_UnimNeuron_Safe import EvolvingNeuroFuzzyUnimSafe
+from ENF_UnimNeuron_Safe_M4 import EvolvingNeuroFuzzyUnimSafeM4
 from ENF_UnimNeuron_PA import EvolvingNeuroFuzzyUnimPA
 
 import pandas as pd
@@ -83,16 +84,15 @@ def instantiate_models(
         n_classes: int,
         hysteresis_threshold: float = 0.0,
         hysteresis_k: int = 1,
+        include_module4: bool = False,
+        max_rules: int | None = 5,
     ) -> Dict[str, Any]:
-    return {
+    models = {
         "ENF_Unim_Safe": EvolvingNeuroFuzzyUnimSafe(
             n_features=n_features,
             n_classes=n_classes,
-            max_rules=5,
-            safe_threshold=0.07,
-            min_firing_for_update=0.05,
+            max_rules=max_rules,
             tau_merge=0.62,
-            drift_sensitivity=0.35,
             hysteresis_threshold=hysteresis_threshold,
             hysteresis_k=hysteresis_k,
         ),
@@ -112,6 +112,16 @@ def instantiate_models(
         "Simpl_eTS": SafeEFSWrapper(Simpl_eTS(), name="Simpl_eTS"),
         "eMG": SafeEFSWrapper(eMG(), name="eMG"),
     }
+    if include_module4:
+        models["ENF_Unim_Safe_M4"] = EvolvingNeuroFuzzyUnimSafeM4(
+            n_features=n_features,
+            n_classes=n_classes,
+            max_rules=max_rules,
+            tau_merge=0.62,
+            hysteresis_threshold=hysteresis_threshold,
+            hysteresis_k=hysteresis_k,
+        )
+    return models
 
 
 def corrupt_one_label(

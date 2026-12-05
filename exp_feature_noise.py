@@ -154,7 +154,7 @@ def build_summary(rows: List[Dict[str, Any]], outpath: Path):
 
 
 def save_csv(rows: List[Dict[str, Any]], outpath: Path):
-    cols = ["dataset", "model", "noise_mode", "sigma", "label_rate",
+    cols = ["dataset", "model", "weighted_novelty", "noise_mode", "sigma", "label_rate",
             "hysteresis_threshold", "hysteresis_k", "seed", "N",
             "acc_mean", "acc_final", "n_rules_final", "time_s",
             "noise_std_emp", "frac_out_of_unit", "acc", "macro_f1",
@@ -239,6 +239,9 @@ def main():
                     n_classes,
                     hysteresis_threshold=args.hysteresis_threshold,
                     hysteresis_k=args.hysteresis_k,
+                    include_module4=bool(
+                        args.models and "ENF_Unim_Safe_M4" in args.models
+                    ),
                 )
                 if args.models:
                     models = {k: v for k, v in models.items() if k in args.models}
@@ -260,6 +263,7 @@ def main():
                     curves[model_name] = acc
                     rows.append({
                         "dataset": dataset_name, "model": model_name,
+                        "weighted_novelty": model_name == "ENF_Unim_Safe_M4",
                         "noise_mode": args.noise_mode, "noise_type": args.noise_mode,
                         "sigma": sigma, "noise_level": sigma if args.noise_mode in ("feature", "both") else eff_label_rate,
                         "hysteresis_threshold": args.hysteresis_threshold, "hysteresis_k": args.hysteresis_k,
