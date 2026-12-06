@@ -1,4 +1,4 @@
-RUN ALL 6 COMBINATIONS ACROSS ALL 4 NOISE MODES
+1. RUN ALL 6 COMBINATIONS ACROSS ALL 4 NOISE MODES
 
 Gráfico 1: M1 + M4 (--beta 0.8 --module4 on)
 
@@ -45,6 +45,20 @@ python src/dsm_t26/exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agr
 python src/dsm_t26/exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode both --sigmas 0.2 --label-rate 0.20 --beta 0.8 --confidence-shrinkage --hysteresis-threshold 0.02 --hysteresis-k 2 --module4 on --outdir results_combos/M1+M2+M3+M4
 
 
-GENERATE ALL 4-LINE PLOTS (FULL SCALE + ZOOMED SUBPLOTS)
+
+2. GENERATE ALL 4-LINE PLOTS (FULL SCALE + ZOOMED SUBPLOTS)
 
 python src/dsm_t26/plot_combinations.py --roots results_combos --outdir plots_by_combo
+
+
+
+3. RUN NOISE MODES FOR ALL MODELS WITHOUT MODULES
+
+Feature:
+python src/dsm_t26/exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --noise-mode feature --sigmas 0.2 --seeds 0 --outdir results_all_models/feature/baseline
+
+Label:
+python src/dsm_t26/exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --noise-mode label --label-rate 0.20 --seeds 0 --outdir results_all_models/label/baseline
+
+Run this to create all models graphs for feature and label noise all at once:
+python -c "from pathlib import Path; import numpy as np, matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt; out=Path('plots_all_models_per_mode'); [ (fig:=plt.figure(figsize=(8,4.5),dpi=150), ax:=fig.add_subplot(111), [ax.plot(np.asarray(np.load(f,allow_pickle=True)[k],float).ravel(),label=f.stem.split('__')[1]) for f in sorted(ds.glob('*.npz')) for k in np.load(f,allow_pickle=True).files if k in ('acc_curve','prequential_acc','acc','accuracy','accuracies','curve')], ax.set(title=f'{ds.name} ({m.name})',xlabel='Time step',ylabel='Prequential Accuracy',ylim=(0,1)), ax.legend(fontsize=8), (out/m.name).mkdir(parents=True,exist_ok=True), fig.savefig(out/m.name/f'{ds.name}_{m.name}.png'), plt.close(fig)) for m in sorted(Path('results_all_models').iterdir()) if m.is_dir() for ds in sorted((m/'baseline').iterdir()) if ds.is_dir() ]"

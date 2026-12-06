@@ -1,0 +1,25 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Online additive Gaussian feature-noise comparison (prequential accuracy, mean $\pm$ std over seeds).}
+\begin{tabular}{lllcccc}
+\toprule
+Dataset & Model & $\sigma$ & Acc$_{mean}$ & $\Delta$Acc & Acc$_{final}$ & Rules \\
+\midrule
+Bananas\_real & ENF\_Unim\_Safe & 0.2 & 0.549 $\pm$ 0.000 & +nan & 0.545 & 5.0 \\
+Bananas\_real & ENF\_Unim\_PA & 0.2 & 0.536 $\pm$ 0.000 & +nan & 0.522 & 5.0 \\
+Bananas\_real & ePL & 0.2 & nan $\pm$ nan & +nan & 0.522 & 1.0 \\
+Bananas\_real & ePL\_plus & 0.2 & nan $\pm$ nan & +nan & 0.519 & 1.0 \\
+Bananas\_real & exTS & 0.2 & nan $\pm$ nan & +nan & 0.526 & 3.0 \\
+Bananas\_real & Simpl\_eTS & 0.2 & nan $\pm$ nan & +nan & 0.550 & 1.0 \\
+Bananas\_real & eMG & 0.2 & nan $\pm$ nan & +nan & 0.518 & 6.0 \\
+ConceptDrift\_Agrawal & ENF\_Unim\_Safe & 0.2 & 0.673 $\pm$ 0.000 & +nan & 0.674 & 5.0 \\
+ConceptDrift\_Agrawal & ENF\_Unim\_PA & 0.2 & 0.607 $\pm$ 0.000 & +nan & 0.607 & 5.0 \\
+ConceptDrift\_Agrawal & ePL & 0.2 & nan $\pm$ nan & +nan & 0.671 & 271.0 \\
+ConceptDrift\_Agrawal & ePL\_plus & 0.2 & nan $\pm$ nan & +nan & 0.657 & 1.0 \\
+ConceptDrift\_Agrawal & exTS & 0.2 & nan $\pm$ nan & +nan & 0.600 & 9.0 \\
+ConceptDrift\_Agrawal & Simpl\_eTS & 0.2 & nan $\pm$ nan & +nan & 0.673 & 1.0 \\
+ConceptDrift\_Agrawal & eMG & 0.2 & nan $\pm$ nan & +nan & 0.559 & 373.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
