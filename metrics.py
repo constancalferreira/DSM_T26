@@ -19,6 +19,7 @@ import time
 from typing import Any, Dict, List, Optional
 
 import numpy as np
+import pandas as pd
 from scipy.stats import spearmanr
 from sklearn.metrics import f1_score
 
@@ -131,12 +132,34 @@ class StructuralTracker:
         return {**rules, **weights, **cost}
 
 
-def add_relative_metrics(df, noise_col: str = "noise_level",
-                         keys=("dataset", "noise_type", "seed", "model")):
-    keys = [k for k in keys if k in df.columns]
-    clean = df[df[noise_col] == 0][keys + ["acc", "rules_final"]].rename(
-        columns={"acc": "acc_clean", "rules_final": "rules_clean"})
-    out = df.merge(clean, on=keys, how="left")
+def add_relative_metrics(df: pd.DataFrame, noise_col: str = "noise_level",
+                         keys=("dataset", "combo", "model", "seed")) -> pd.DataFrame:
+    out = df.copy()
+    merge_keys = [k for k in keys if k in df.columns]
+
+    if "noise_mode" in out.columns:
+        is_clean = out["noise_mode"] == "clean"
+    elif "noise_type" in out.columns:
+        is_clean = out["noise_type"] == "clean"
+    elif noise_col in out.columns:
+        is_clean = out[noise_col] == 0
+    else:
+        is_clean = (out.get("sigma", 0) == 0) & (out.get("label_rate", 0) == 0)
+
+    clean_sub = out[is_clean]
+    if clean_sub.empty or not merge_keys:
+        out["acc_clean"] = np.nan
+        out["rules_clean"] = np.nan
+        out["delta_acc"] = np.nan
+        out["inflation_ratio"] = np.nan
+        return out
+
+    clean = (
+        clean_sub[merge_keys + ["acc", "rules_final"]]
+        .drop_duplicates(subset=merge_keys, keep="last")
+        .rename(columns={"acc": "acc_clean", "rules_final": "rules_clean"})
+    )
+    out = out.drop(columns=["acc_clean", "rules_clean"], errors="ignore").merge(clean, on=merge_keys, how="left")
     out["delta_acc"] = out["acc_clean"] - out["acc"]
     out["inflation_ratio"] = out["rules_final"] / out["rules_clean"]
     return out

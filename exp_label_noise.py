@@ -20,10 +20,10 @@ Noise rates:
 
 from __future__ import annotations
 
-import os
+import argparse
 import time
 from pathlib import Path
-from typing import Any, Dict
+from typing import Any, Dict, List
 
 import numpy as np
 import matplotlib
@@ -45,17 +45,15 @@ from ENF_UnimNeuron_PA import EvolvingNeuroFuzzyUnimPA
 
 import pandas as pd
 from metrics import StructuralTracker, predictive_metrics, add_relative_metrics, summarize_over_seeds
-
+from modules_config import get_combo_tag, get_result_model_name
 
 BASE_OUTDIR = Path("results_label_noise")
-BASE_OUTDIR.mkdir(parents=True, exist_ok=True)
 
-NOISE_RATES = [0.0, 0.10, 0.20, 0.30]
+NOISE_RATES = [0.20]
 SEEDS = [0, 1, 2, 3, 4]
 
 WARMUP = 200
 BATCH_EVOLVE = 20
-PLOT_DPI = 300
 
 DATASETS = {
     "Bananas_real": datasets.Bananas(),
@@ -77,6 +75,44 @@ STREAM_LENGTHS = {
     "Agrawal_synth": 10000,
 }
 
+KEY_COLS = ["dataset", "combo", "model", "noise_mode", "sigma", "label_rate", "seed"]
+CLEAN_CSV_COLS = ["dataset", "combo", "model", "noise_mode", "sigma", "label_rate",
+    "seed", "N", "acc_mean", "acc_final", "acc", "macro_f1", "rules_final", "rules_created",
+    "rules_removed", "churn_per_1000", "w_l1_mean", "w_rule_corr", "ms_per_sample",
+    "time_s", "noise_std_emp", "frac_out_of_unit", "feature_weight_smoothing_beta",
+    "confidence_shrinkage", "hysteresis_threshold", "hysteresis_k", "weighted_novelty",
+    "local_refresh_eta",
+]
+
+def upsert_results_csv(new_rows: List[Dict[str, Any]], outpath: Path) -> pd.DataFrame:
+    """Append new rows to outpath if it exists, deduplicating by run key."""
+    new_df = pd.DataFrame(new_rows)
+    if new_df.empty:
+        return pd.DataFrame()
+
+    # Normalize rules_final / n_rules_final into a single clear column
+    if "rules_final" not in new_df.columns and "n_rules_final" in new_df.columns:
+        new_df["rules_final"] = new_df["n_rules_final"]
+
+    if outpath.exists():
+        existing_df = pd.read_csv(outpath)
+        combined = pd.concat([existing_df, new_df], ignore_index=True)
+    else:
+        combined = new_df
+
+    available_keys = [c for c in KEY_COLS if c in combined.columns]
+    if available_keys:
+        combined = combined.drop_duplicates(subset=available_keys, keep="last")
+
+    ordered_cols = [c for c in CLEAN_CSV_COLS if c in combined.columns] + [
+        c for c in combined.columns if c not in CLEAN_CSV_COLS
+    ]
+    combined = combined[ordered_cols].sort_values(
+        by=[c for c in ["combo", "dataset", "model", "noise_mode", "seed"] if c in ordered_cols]
+    ).reset_index(drop=True)
+
+    combined.to_csv(outpath, index=False)
+    return combined
 
 def instantiate_models(
         n_features: int,
@@ -86,6 +122,7 @@ def instantiate_models(
         weighted_novelty: bool = False,
         confidence_shrinkage: bool = False,
         local_refresh_eta: float = 0.0,
+        feature_weight_smoothing_beta: float = 0.0,
     ) -> Dict[str, Any]:
     models = {
         "ENF_Unim_Safe": EvolvingNeuroFuzzyUnimSafe(
@@ -98,6 +135,7 @@ def instantiate_models(
             weighted_novelty=weighted_novelty,
             confidence_shrinkage=confidence_shrinkage,
             local_refresh_eta=local_refresh_eta,
+            feature_weight_smoothing_beta=feature_weight_smoothing_beta
         ),
         "ENF_Unim_PA": EvolvingNeuroFuzzyUnimPA(
             n_features=n_features,
@@ -272,12 +310,12 @@ def prequential_efs(
     }
 
 
-def plot_accuracy(
-    dataset_name: str,
-    noise_rate: float,
-    curves: Dict[str, np.ndarray],
-    outdir: Path,
-):
+# def plot_accuracy(
+    #dataset_name: str,
+    #noise_rate: float,
+    #curves: Dict[str, np.ndarray],
+    #outdir: Path,
+#):
     fig, ax = plt.subplots(figsize=(7.0, 4.0))
     for model_name, acc in curves.items():
         ax.plot(np.arange(len(acc)), acc, label=model_name, linewidth=1.1)
@@ -321,90 +359,122 @@ def build_summary(rows: list[Dict[str, Any]], outpath: Path):
     outpath.write_text("\n".join(lines), encoding="utf-8")
 
 
-def main():
-    summary_rows: list[Dict[str, Any]] = []
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--datasets", nargs="+", default=list(DATASETS.keys()))
+    parser.add_argument("--models", nargs="+", default=None)
+    parser.add_argument("--seeds", type=int, nargs="+", default=SEEDS)
+    parser.add_argument("--noise-rates", type=float, nargs="+", default=NOISE_RATES)
+    parser.add_argument("--n-max", type=int, default=None)
+    parser.add_argument("--outdir", type=Path, default=BASE_OUTDIR)
+    parser.add_argument("--beta", type=float, default=0.0)
+    parser.add_argument("--confidence-shrinkage", action="store_true")
+    parser.add_argument("--hysteresis-threshold", type=float, default=0.0)
+    parser.add_argument("--hysteresis-k", type=int, default=1)
+    parser.add_argument("--module4", choices=["on", "off"], default="off")
+    parser.add_argument("--local-refresh-eta", type=float, default=0.0)
+    args = parser.parse_args()
 
-    for dataset_name, dataset in DATASETS.items():
+    args.outdir.mkdir(parents=True, exist_ok=True)
+    combo_tag = get_combo_tag(
+        beta=args.beta,
+        confidence_shrinkage=args.confidence_shrinkage,
+        hysteresis_threshold=args.hysteresis_threshold,
+        hysteresis_k=args.hysteresis_k,
+        weighted_novelty=(args.module4 == "on"),
+        local_refresh_eta=args.local_refresh_eta,
+    )
+
+    summary_rows: List[Dict[str, Any]] = []
+
+    for dataset_name, dataset in args.datasets:
         print(f"\n=== DATASET: {dataset_name} ===")
         X_raw, y_clean, _ = load_stream_to_numpy(
-            dataset,
-            n_max=STREAM_LENGTHS[dataset_name],
+            DATASETS[dataset_name],
+            n_max=args.n_max or STREAM_LENGTHS[dataset_name],
         )
         X, _, _ = min_max_scale(X_raw)
         n_samples, n_features = X.shape
         n_classes = len(np.unique(y_clean))
 
-        dataset_dir = BASE_OUTDIR / dataset_name
-        dataset_dir.mkdir(parents=True, exist_ok=True)
+        curves_dir = args.outdir / "curves" / dataset_name
+        curves_dir.mkdir(parents=True, exist_ok=True)
 
-        for base_seed, noise_rate in [(s, r) for s in SEEDS for r in NOISE_RATES]:
-            print(f"\n  -- Label noise: {noise_rate:.0%} (seed {base_seed})")
-            curves: Dict[str, np.ndarray] = {}
-
-            models = instantiate_models(n_features, n_classes)
-            for model_name, model in models.items():
-                print(f"    -> Model: {model_name}")
-                seed = base_seed + int(noise_rate * 100)
-
-                started = time.time()
-                if model_name.startswith("ENF_Unim"):
-                    result = prequential_nf(
-                        model,
-                        X,
-                        y_clean,
-                        noise_rate,
-                        seed,
-                        f"{model_name} ({dataset_name}, noise={noise_rate:.0%})",
-                    )
-                else:
-                    result = prequential_efs(
-                        model,
-                        X,
-                        y_clean,
-                        noise_rate,
-                        seed,
-                        f"{model_name} ({dataset_name}, noise={noise_rate:.0%})",
-                    )
-                elapsed = time.time() - started
-
-                acc = result["accuracy"]
-                curves[model_name] = acc
-
-                summary_rows.append({
-                    "dataset": dataset_name,
-                    "model": model_name,
-                    "noise": noise_rate,
-                    "N": n_samples,
-                    "acc_mean": float(np.nanmean(acc)),
-                    "acc_final": float(acc[-1]),
-                    "n_rules_final": int(result["n_rules_final"]),
-                    "time": elapsed,
-                    "seed": base_seed,
-                    "noise_type": "symmetric",
-                    "noise_level": noise_rate,
-                    **{k: v for k, v in result.items()
-                       if k not in ("accuracy", "y_pred", "n_rules_time", "n_rules_final", "pred_fallbacks")},
-                })
-
-                print(
-                    f"[RESULT] dataset={dataset_name} noise={noise_rate:.0%} "
-                    f"model={model_name} Acc_mean={np.nanmean(acc):.4f} "
-                    f"Acc_final={acc[-1]:.4f}"
+        for base_seed in args.seeds:
+            for noise_rate in args.noise_rates:
+                noise_mode = "clean" if noise_rate == 0.0 else "label"
+                models = instantiate_models(
+                    n_features,
+                    n_classes,
+                    hysteresis_threshold=args.hysteresis_threshold,
+                    hysteresis_k=args.hysteresis_k,
+                    weighted_novelty=(args.module4 == "on"),
+                    confidence_shrinkage=args.confidence_shrinkage,
+                    local_refresh_eta=args.local_refresh_eta,
+                    feature_weight_smoothing_beta=args.beta,
                 )
+                if args.models:
+                    models = {k: v for k, v in models.items() if k in args.models}
 
-            # Keep one plot per condition, using the first seed.
-            if base_seed == SEEDS[0]:
-                plot_accuracy(dataset_name, noise_rate, curves, dataset_dir)
+                for model_name, model in models.items():
+                    result_model_name = get_result_model_name(model_name, combo_tag)
+                    seed = base_seed + int(noise_rate * 100)
+                    started = time.time()
+                    loop = prequential_nf if model_name.startswith("ENF_Unim") else prequential_efs
+                    result = loop(
+                        model,
+                        X,
+                        y_clean,
+                        noise_rate,
+                        seed,
+                        f"{result_model_name} ({dataset_name}, noise={noise_rate:.0%})",
+                    )
+                    elapsed = time.time() - started
+
+                    acc = np.asarray(result["accuracy"], dtype=float)
+                    np.savez_compressed(
+                        curves_dir / f"{combo_tag}__{result_model_name}__{noise_mode}__seed{base_seed}.npz",
+                        accuracy=acc,
+                    )
+
+                    summary_rows.append({
+                        "dataset": dataset_name,
+                        "model": model_name,
+                        "combo": combo_tag,
+                        "noise_mode": noise_mode,
+                        "sigma": 0.0,
+                        "N": n_samples,
+                        "label_rate": noise_rate,
+                        "acc_mean": float(np.nanmean(acc)),
+                        "acc_final": float(acc[-1]),
+                        "n_rules_final": int(result["n_rules_final"]),
+                        "time": elapsed,
+                        "seed": base_seed,
+                        "noise_type": "symmetric",
+                        "noise_level": noise_rate,
+                        **{
+                            k: v
+                            for k, v in result.items()
+                            if k not in ("accuracy", "y_pred", "n_rules_time", "n_rules_final", "pred_fallbacks")
+                        },
+                    })
 
     summary_path = BASE_OUTDIR / "label_noise_summary.tex"
     build_summary(summary_rows, summary_path)
     print(f"\nSummary saved to: {summary_path}")
+    
+    if summary_rows:
+        raw_path = args.outdir / "raw_results.csv"
+        df = upsert_results_csv(summary_rows, raw_path)
+        df_rel = add_relative_metrics(df)
+        df_rel.to_csv(raw_path, index=False)
 
-    df = add_relative_metrics(pd.DataFrame(summary_rows))
-    df.to_csv(BASE_OUTDIR / "raw_results.csv", index=False)
-    summarize_over_seeds(df).to_csv(BASE_OUTDIR / "summary_mean_std.csv", index=False)
+        summarize_over_seeds(
+            df_rel,
+            group=("dataset", "combo", "noise_mode", "sigma", "label_rate", "model"),
+        ).to_csv(args.outdir / "summary_mean_std.csv", index=False)
 
-    print(f"Figures saved under: {BASE_OUTDIR}")
+    print(f"Results saved under: {args.outdir}")
 
 
 if __name__ == "__main__":
