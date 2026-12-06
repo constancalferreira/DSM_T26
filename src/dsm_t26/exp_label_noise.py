@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import argparse
 import time
+import sys
 from pathlib import Path
 from typing import Any, Dict, List
 
@@ -34,6 +35,10 @@ from river import datasets
 from river.datasets import synth
 from tqdm.auto import tqdm
 from evolvingfuzzysystems.eFS import ePL, ePL_plus, exTS, Simpl_eTS, eMG
+
+ROOT_DIR = Path(__file__).resolve().parents[2]
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
 
 from exp_sota_comparison import (
     SafeEFSWrapper,

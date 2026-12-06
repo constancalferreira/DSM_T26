@@ -2,10 +2,10 @@
 import numpy as np
 from dataclasses import dataclass
 from typing import List, Optional
-from confidence_shrinkage import ConfidenceShrinkage
-from hysteresis_module import HysteresisController
-from module4_weighted_novelty import Module4WeightedNovelty
-from local_weight_refresh import LocalWeightRefresh
+from src.dsm_t26.confidence_shrinkage import ConfidenceShrinkage
+from src.dsm_t26.hysteresis_module import HysteresisController
+from src.dsm_t26.module4_weighted_novelty import Module4WeightedNovelty
+from src.dsm_t26.local_weight_refresh import LocalWeightRefresh
 
 # ---------------------------------------------------------------------
 # Helpers: Gaussian membership + UnimNeuron aggregation

@@ -1,0 +1,50 @@
+RUN ALL 6 COMBINATIONS ACROSS ALL 4 NOISE MODES
+
+Gráfico 1: M1 + M4 (--beta 0.8 --module4 on)
+
+(can run all 4 commands at the same time)
+
+python src/dsm_t26/exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode clean --beta 0.8 --module4 on --outdir results_combos/M1+M4 ; `
+python src/dsm_t26/exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode feature --sigmas 0.2 --beta 0.8 --module4 on --outdir results_combos/M1+M4 ; `
+python src/dsm_t26/exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode label --label-rate 0.20 --beta 0.8 --module4 on --outdir results_combos/M1+M4 ; `
+python src/dsm_t26/exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode both --sigmas 0.2 --label-rate 0.20 --beta 0.8 --module4 on --outdir results_combos/M1+M4
+
+Gráfico 2: M2 + M4 (--confidence-shrinkage --module4 on)
+
+python src/dsm_t26/exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode clean --confidence-shrinkage --module4 on --outdir results_combos/M2+M4 ; `
+python src/dsm_t26/exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode feature --sigmas 0.2 --confidence-shrinkage --module4 on --outdir results_combos/M2+M4 ; `
+python src/dsm_t26/exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode label --label-rate 0.20 --confidence-shrinkage --module4 on --outdir results_combos/M2+M4 ; `
+python src/dsm_t26/exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode both --sigmas 0.2 --label-rate 0.20 --confidence-shrinkage --module4 on --outdir results_combos/M2+M4
+
+Gráfico 3: M3 + M4 (--hysteresis-threshold 0.02 --hysteresis-k 2 --module4 on)
+
+python src/dsm_t26/exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode clean --hysteresis-threshold 0.02 --hysteresis-k 2 --module4 on --outdir results_combos/M3+M4 ; `
+python src/dsm_t26/exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode feature --sigmas 0.2 --hysteresis-threshold 0.02 --hysteresis-k 2 --module4 on --outdir results_combos/M3+M4 ; `
+python src/dsm_t26/exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode label --label-rate 0.20 --hysteresis-threshold 0.02 --hysteresis-k 2 --module4 on --outdir results_combos/M3+M4 ; `
+python src/dsm_t26/exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode both --sigmas 0.2 --label-rate 0.20 --hysteresis-threshold 0.02 --hysteresis-k 2 --module4 on --outdir results_combos/M3+M4
+
+Gráfico 4: M4 (--module4 on)
+
+python src/dsm_t26/exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode clean --module4 on --outdir results_combos/M4 ; `
+python src/dsm_t26/exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode feature --sigmas 0.2 --module4 on --outdir results_combos/M4 ; `
+python src/dsm_t26/exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode label --label-rate 0.20 --module4 on --outdir results_combos/M4 ; `
+python src/dsm_t26/exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode both --sigmas 0.2 --label-rate 0.20 --module4 on --outdir results_combos/M4
+
+Gráfico 5: M5 (--local-refresh-eta 0.2)
+
+python src/dsm_t26/exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode clean --local-refresh-eta 0.2 --outdir results_combos/M5 ; `
+python src/dsm_t26/exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode feature --sigmas 0.2 --local-refresh-eta 0.2 --outdir results_combos/M5 ; `
+python src/dsm_t26/exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode label --label-rate 0.20 --local-refresh-eta 0.2 --outdir results_combos/M5 ; `
+python src/dsm_t26/exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode both --sigmas 0.2 --label-rate 0.20 --local-refresh-eta 0.2 --outdir results_combos/M5
+
+Gráfico 6: M1 + M2 + M3 + M4 (--beta 0.8 --confidence-shrinkage --hysteresis-threshold 0.02 --hysteresis-k 2 --module4 on)
+
+python src/dsm_t26/exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode clean --beta 0.8 --confidence-shrinkage --hysteresis-threshold 0.02 --hysteresis-k 2 --module4 on --outdir results_combos/M1+M2+M3+M4 ; `
+python src/dsm_t26/exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode feature --sigmas 0.2 --beta 0.8 --confidence-shrinkage --hysteresis-threshold 0.02 --hysteresis-k 2 --module4 on --outdir results_combos/M1+M2+M3+M4 ; `
+python src/dsm_t26/exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode label --label-rate 0.20 --beta 0.8 --confidence-shrinkage --hysteresis-threshold 0.02 --hysteresis-k 2 --module4 on --outdir results_combos/M1+M2+M3+M4 ; `
+python src/dsm_t26/exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode both --sigmas 0.2 --label-rate 0.20 --beta 0.8 --confidence-shrinkage --hysteresis-threshold 0.02 --hysteresis-k 2 --module4 on --outdir results_combos/M1+M2+M3+M4
+
+
+GENERATE ALL 4-LINE PLOTS (FULL SCALE + ZOOMED SUBPLOTS)
+
+python src/dsm_t26/plot_combinations.py --roots results_combos --outdir plots_by_combo

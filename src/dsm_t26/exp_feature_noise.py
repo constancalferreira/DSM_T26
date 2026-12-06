@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import argparse
 import time
+import sys
 from pathlib import Path
 from typing import Any, Dict, List
 
@@ -33,6 +34,10 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+
+ROOT_DIR = Path(__file__).resolve().parents[2]
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
 
 from exp_sota_comparison import load_stream_to_numpy, min_max_scale
 from metrics import add_relative_metrics, summarize_over_seeds
