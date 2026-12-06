@@ -50,6 +50,10 @@ python src/dsm_t26/exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agr
 
 python src/dsm_t26/plot_combinations.py --roots results_combos --outdir plots_by_combo
 
+Final graph: compare all module combinations under combined noise only
+(sigma=0.2 and label-rate=0.20; one graph per dataset)
+
+python src/dsm_t26/plot_combo_comparison.py --roots results_combos --outdir plots_combo_comparison --combos M1+M4 M2+M4 M3+M4 M4 M5 M1+M2+M3+M4 --datasets Bananas_real ConceptDrift_Agrawal
 
 
 3. RUN NOISE MODES FOR ALL MODELS WITHOUT MODULES
