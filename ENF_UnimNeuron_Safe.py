@@ -199,6 +199,7 @@ class EvolvingNeuroFuzzyUnimSafe:
         weighted_novelty: bool = False,
         confidence_shrinkage: bool = False,
         local_refresh_eta: float = 0.0,
+        feature_weight_smoothing_beta: float = 0.0,
         **kwargs,
     ):
         self.n_features = int(n_features)
@@ -229,6 +230,11 @@ class EvolvingNeuroFuzzyUnimSafe:
         self.local_refresh_eta = float(local_refresh_eta)
         self._local_refresh = LocalWeightRefresh(self.local_refresh_eta)
         self.local_refresh_count: int = 0
+
+        # Module 1: smooth refreshed global feature weights.
+        self.feature_weight_smoothing_beta = float(feature_weight_smoothing_beta)
+        if not 0.0 <= self.feature_weight_smoothing_beta <= 1.0:
+            raise ValueError("feature_weight_smoothing_beta must be between 0 and 1")
 
         # ADPA-style global statistics
         self.global_mean: Optional[np.ndarray] = None
@@ -347,6 +353,12 @@ class EvolvingNeuroFuzzyUnimSafe:
         self.sep_buffer.add(x, y)
         if self.K % 50 == 0:
             candidate_w = self.sep_buffer.compute_feature_weights() # compute candidate_w first
+            beta = self.feature_weight_smoothing_beta
+            if beta > 0.0:
+                candidate_w = beta * self.current_feature_weights + (1.0 - beta) * candidate_w
+                max_weight = float(np.max(candidate_w))
+                if max_weight > 0.0 and np.isfinite(max_weight):
+                    candidate_w = candidate_w / max_weight
             self.current_feature_weights, replaced = self._weight_hysteresis.apply(
                 self.current_feature_weights,
                 candidate_w
