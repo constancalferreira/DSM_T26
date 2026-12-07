@@ -120,6 +120,7 @@ def plot_dataset_comparison(
     combos: List[str],
     curves: List[Tuple[np.ndarray, np.ndarray]],
     out_path: Path,
+    annotation: str = "",
 ) -> None:
     out_path.parent.mkdir(parents=True, exist_ok=True)
     fig, (ax_full, ax_zoom) = plt.subplots(
@@ -150,8 +151,11 @@ def plot_dataset_comparison(
         zoom_lows.append(float(np.min(lower[start:])))
         zoom_highs.append(float(np.max(upper[start:])))
 
+    title = f"{dataset}: module combinations under combined noise"
+    if annotation:
+        title += f" ({annotation})"
     fig.suptitle(
-        f"{dataset}: module combinations under combined noise\n"
+        f"{title}\n"
         f"sigma={SIGMA}, label noise={LABEL_RATE:.0%}; mean accuracy across seeds",
         fontsize=11,
     )
@@ -192,6 +196,11 @@ def main() -> None:
     )
     parser.add_argument("--combos", nargs="+", required=True)
     parser.add_argument("--datasets", nargs="+", required=True)
+    parser.add_argument(
+        "--annotation",
+        default="",
+        help="Optional label appended to each plot title.",
+    )
     args = parser.parse_args()
 
     results = load_results(args.roots)
@@ -214,7 +223,9 @@ def main() -> None:
             raise ValueError(f"Curve lengths differ across combos for dataset={dataset}.")
 
         out_path = args.outdir / f"{dataset}_combined_noise_combos.png"
-        plot_dataset_comparison(dataset, args.combos, dataset_curves, out_path)
+        plot_dataset_comparison(
+            dataset, args.combos, dataset_curves, out_path, args.annotation
+        )
         print(f"Saved: {out_path}")
 
 
