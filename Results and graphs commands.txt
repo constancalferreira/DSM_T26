@@ -59,8 +59,29 @@ Uncapped comparison (outputs separated and plots marked "UNCAPPED RULES"):
 
 python src\dsm_t26\plot_combo_comparison.py --roots results_uncapped --outdir plots_combo_comparison\uncapped --combos M1+M4 M2+M4 M3+M4 M4 M5 M1+M2+M3+M4 --datasets Bananas_real ConceptDrift_Agrawal --annotation "UNCAPPED RULES"
 
+3. BASELINE WITHOUT MODULES — CAPPED (MAX 5 RULES)
 
-3. RUN NOISE MODES FOR ALL MODELS WITHOUT MODULES
+Run all four noise modes with the same datasets and default seeds (0-4).
+This baseline uses the standard five-rule cap and no optional modules.
+
+Clean:
+python src/dsm_t26/exp_feature_noise_capped.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode clean --outdir results_baseline_capped/baseline
+
+Feature noise:
+python src/dsm_t26/exp_feature_noise_capped.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode feature --sigmas 0.2 --outdir results_baseline_capped/baseline
+
+Label noise:
+python src/dsm_t26/exp_feature_noise_capped.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode label --label-rate 0.20 --outdir results_baseline_capped/baseline
+
+Combined noise:
+python src/dsm_t26/exp_feature_noise_capped.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode both --sigmas 0.2 --label-rate 0.20 --outdir results_baseline_capped/baseline
+
+Generate baseline accuracy and rule-count plots:
+python src/dsm_t26/plot_combinations.py --roots results_baseline_capped --outdir plots_baseline_capped --combos baseline
+python src/dsm_t26/plot_uncapped_rule_counts.py --roots results_baseline_capped --rule-limit capped --outdir plots_baseline_capped/rule_counts
+
+
+4. RUN NOISE MODES FOR ALL MODELS WITHOUT MODULES
 
 Feature:
 python src/dsm_t26/exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --noise-mode feature --sigmas 0.2 --seeds 0 --outdir results_all_models/feature/baseline

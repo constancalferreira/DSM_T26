@@ -1,4 +1,4 @@
-"""Plot currently stored rules and total created rules from uncapped runs."""
+"""Plot stored and created rules from capped or uncapped ENF experiment runs."""
 
 from __future__ import annotations
 
@@ -69,6 +69,7 @@ def plot_rule_counts(
     dataset: str,
     combo: str,
     model: str,
+    rule_limit: str,
     stats_by_mode: Dict[str, RuleCurves],
     totals_by_mode: Dict[str, RuleTotals],
     out_path: Path,
@@ -109,7 +110,7 @@ def plot_rule_counts(
     )
 
     combo_display = combo.replace("+", " + ")
-    fig.suptitle(f"{dataset} - {model}: {combo_display} (uncapped rules)")
+    fig.suptitle(f"{dataset} - {model}: {combo_display} ({rule_limit} rules)")
     axes[0].set_title("Rules currently stored in the model over time")
     axes[0].set_ylabel("Number of rules")
     axes[0].set_xlabel("Time step")
@@ -129,13 +130,16 @@ def plot_rule_counts(
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--roots", type=Path, nargs="+", required=True)
-    parser.add_argument("--outdir", type=Path, default=Path("plots_uncapped/rule_counts"))
+    parser.add_argument("--rule-limit", choices=["capped", "uncapped"], default="uncapped")
+    parser.add_argument("--outdir", type=Path, default=None)
     args = parser.parse_args()
 
     df = load_all_results(args.roots)
-    if "rule_limit" in df.columns:
-        df = df[df["rule_limit"] == "uncapped"]
+    if "rule_limit" not in df.columns:
+        raise ValueError("raw_results.csv must contain the rule_limit column.")
+    df = df[df["rule_limit"] == args.rule_limit]
     df = df[df["model"].astype(str).str.startswith("ENF_Unim")]
+    outdir = args.outdir or Path(f"plots_{args.rule_limit}/rule_counts")
 
     for (combo, dataset, model), group in df.groupby(["combo", "dataset", "model"]):
         stats_by_mode: Dict[str, RuleCurves] = {}
@@ -163,10 +167,12 @@ def main() -> None:
             totals_by_mode[mode] = (created_mean, created_std, final_mean, final_std)
 
         if stats_by_mode and totals_by_mode:
-            out_path = args.outdir / combo / f"{dataset}_{model}_rule_counts.png"
-            plot_rule_counts(dataset, combo, model, stats_by_mode, totals_by_mode, out_path)
+            out_path = outdir / combo / f"{dataset}_{model}_rule_counts.png"
+            plot_rule_counts(
+                dataset, combo, model, args.rule_limit, stats_by_mode, totals_by_mode, out_path
+            )
 
-    print(f"Rule-count plots saved under: {args.outdir}")
+    print(f"Rule-count plots saved under: {outdir}")
 
 
 if __name__ == "__main__":

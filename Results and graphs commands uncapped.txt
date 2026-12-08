@@ -48,3 +48,23 @@ python src/dsm_t26/plot_combinations.py --roots results_uncapped --outdir plots_
 GENERATE RULE-COUNT PLOTS (STORED RULES OVER TIME + CREATED TOTALS)
 python src/dsm_t26/plot_uncapped_rule_counts.py --roots results_uncapped --outdir plots_uncapped\rule_counts
 
+BASELINE WITHOUT MODULES — UNCAPPED RULES
+Same datasets, four noise modes and default seeds (0-4) as the capped baseline.
+Rule merging remains enabled; only the maximum rule count is removed.
+
+Clean:
+python src/dsm_t26/exp_feature_noise_uncapped.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode clean --outdir results_baseline_uncapped\baseline
+
+Feature noise:
+python src/dsm_t26/exp_feature_noise_uncapped.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode feature --sigmas 0.2 --outdir results_baseline_uncapped\baseline
+
+Label noise:
+python src/dsm_t26/exp_feature_noise_uncapped.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode label --label-rate 0.20 --outdir results_baseline_uncapped\baseline
+
+Combined noise:
+python src/dsm_t26/exp_feature_noise_uncapped.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode both --sigmas 0.2 --label-rate 0.20 --outdir results_baseline_uncapped\baseline
+
+Generate baseline accuracy and rule-count plots:
+python src/dsm_t26/plot_combinations.py --roots results_baseline_uncapped --outdir plots_baseline_uncapped --combos baseline
+python src/dsm_t26/plot_uncapped_rule_counts.py --roots results_baseline_uncapped --rule-limit uncapped --outdir plots_baseline_uncapped\rule_counts
+
