@@ -53,11 +53,11 @@ python src/dsm_t26/plot_combinations.py --roots results_combos --outdir plots_by
 Final graph: compare all module combinations under combined noise only
 (sigma=0.2 and label-rate=0.20; one graph per dataset)
 
-python src/dsm_t26/plot_combo_comparison.py --roots results_combos --outdir plots_combo_comparison --combos M1+M4 M2+M4 M3+M4 M4 M5 M1+M2+M3+M4 --datasets Bananas_real ConceptDrift_Agrawal
+python src/dsm_t26/plot_combo_comparison.py --roots results_combos results_baseline_capped --outdir plots_combo_comparison --combos baseline M1+M4 M2+M4 M3+M4 M4 M5 M1+M2+M3+M4 --datasets Bananas_real ConceptDrift_Agrawal
 
 Uncapped comparison (outputs separated and plots marked "UNCAPPED RULES"):
 
-python src\dsm_t26\plot_combo_comparison.py --roots results_uncapped --outdir plots_combo_comparison\uncapped --combos M1+M4 M2+M4 M3+M4 M4 M5 M1+M2+M3+M4 --datasets Bananas_real ConceptDrift_Agrawal --annotation "UNCAPPED RULES"
+python src\dsm_t26\plot_combo_comparison.py --roots results_uncapped results_baseline_uncapped --outdir plots_combo_comparison\uncapped --combos baseline M1+M4 M2+M4 M3+M4 M4 M5 M1+M2+M3+M4 --datasets Bananas_real ConceptDrift_Agrawal --annotation "UNCAPPED RULES"
 
 3. BASELINE WITHOUT MODULES — CAPPED (MAX 5 RULES)
 
