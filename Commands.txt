@@ -1,4 +1,4 @@
-commands at this stage:
+Exploratory single-seed (seed 42) commands for standalone modules:
 
 Run one Safe model at a time. These commands compare three configurations:
 
@@ -10,59 +10,58 @@ The hysteresis is off when its arguments are omitted (defaults: threshold=0,
 k=1, so weight updates are accepted immediately). To enable it, use
 --hysteresis-threshold 0.02 --hysteresis-k 2.
 
-Each run uses seed 42. The datasets and noise settings follow Commands (3).
-Results are kept in separate folders:
-- Baseline: results_baseline\
-- Hysteresis (already run by your colleague): results_hyst\
-- Module 4: results_m4\
+Each run uses seed 42. Results are kept in separate folders:
+- Baseline: results_baseline/
+- Hysteresis: results_hyst/
+- Module 4: results_m4/
 
 
 Clean (default, no noise):
 
 Original Safe (no Module 4, no hysteresis):
-python exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --module4 off --seeds 42 --outdir results_baseline/clean
+python src/dsm_t26/exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --module4 off --seeds 42 --outdir results_baseline/clean
 
 Safe + hysteresis only:
-python exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --module4 off --seeds 42 --hysteresis-threshold 0.02 --hysteresis-k 2 --outdir results_hyst/clean
+python src/dsm_t26/exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --module4 off --seeds 42 --hysteresis-threshold 0.02 --hysteresis-k 2 --outdir results_hyst/clean
 
 Safe + Module 4 only:
-python exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --module4 on --seeds 42 --outdir results_m4/clean
+python src/dsm_t26/exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --module4 on --seeds 42 --outdir results_m4/clean
 
 
 Feature noise only (sigma = 0.2):
 
 Original Safe (no Module 4, no hysteresis):
-python exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --module4 off --noise-mode feature --sigmas 0.2 --seeds 42 --outdir results_baseline/feature_only
+python src/dsm_t26/exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --module4 off --noise-mode feature --sigmas 0.2 --seeds 42 --outdir results_baseline/feature_only
 
 Safe + hysteresis only:
-python exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --module4 off --noise-mode feature --sigmas 0.2 --seeds 42 --hysteresis-threshold 0.02 --hysteresis-k 2 --outdir results_hyst/feature_only
+python src/dsm_t26/exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --module4 off --noise-mode feature --sigmas 0.2 --seeds 42 --hysteresis-threshold 0.02 --hysteresis-k 2 --outdir results_hyst/feature_only
 
 Safe + Module 4 only:
-python exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --module4 on --noise-mode feature --sigmas 0.2 --seeds 42 --outdir results_m4/feature_only
+python src/dsm_t26/exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --module4 on --noise-mode feature --sigmas 0.2 --seeds 42 --outdir results_m4/feature_only
 
 
 Label noise only (20%):
 
 Original Safe (no Module 4, no hysteresis):
-python exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --module4 off --noise-mode label --label-rate 0.20 --seeds 42 --outdir results_baseline/label_only
+python src/dsm_t26/exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --module4 off --noise-mode label --label-rate 0.20 --seeds 42 --outdir results_baseline/label_only
 
 Safe + hysteresis only:
-python exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --module4 off --noise-mode label --label-rate 0.20 --seeds 42 --hysteresis-threshold 0.02 --hysteresis-k 2 --outdir results_hyst/label_only
+python src/dsm_t26/exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --module4 off --noise-mode label --label-rate 0.20 --seeds 42 --hysteresis-threshold 0.02 --hysteresis-k 2 --outdir results_hyst/label_only
 
 Safe + Module 4 only:
-python exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --module4 on --noise-mode label --label-rate 0.20 --seeds 42 --outdir results_m4/label_only
+python src/dsm_t26/exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --module4 on --noise-mode label --label-rate 0.20 --seeds 42 --outdir results_m4/label_only
 
 
 Both (sigma = 0.2 + 20% label noise):
 
 Original Safe (no Module 4, no hysteresis):
-python exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --module4 off --noise-mode both --sigmas 0.2 --label-rate 0.20 --seeds 42 --outdir results_baseline/both_noise
+python src/dsm_t26/exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --module4 off --noise-mode both --sigmas 0.2 --label-rate 0.20 --seeds 42 --outdir results_baseline/both_noise
 
 Safe + hysteresis only:
-python exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --module4 off --noise-mode both --sigmas 0.2 --label-rate 0.20 --seeds 42 --hysteresis-threshold 0.02 --hysteresis-k 2 --outdir results_hyst/both_noise
+python src/dsm_t26/exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --module4 off --noise-mode both --sigmas 0.2 --label-rate 0.20 --seeds 42 --hysteresis-threshold 0.02 --hysteresis-k 2 --outdir results_hyst/both_noise
 
 Safe + Module 4 only:
-python exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --module4 on --noise-mode both --sigmas 0.2 --label-rate 0.20 --seeds 42 --outdir results_m4/both_noise
+python src/dsm_t26/exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --module4 on --noise-mode both --sigmas 0.2 --label-rate 0.20 --seeds 42 --outdir results_m4/both_noise
 
 
 Confidence shrinkage (Module 2):
@@ -74,16 +73,16 @@ When M2 is enabled, confidence_history.csv records one diagnostic row per
 weight refresh, including sample_step, n_min, c_n, c_s, and c.
 
 Clean (no noise):
-python exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --confidence-shrinkage --noise-mode clean --seeds 42 --outdir results_m2/clean
+python src/dsm_t26/exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --confidence-shrinkage --noise-mode clean --seeds 42 --outdir results_m2/clean
 
 Feature noise only (sigma = 0.2):
-python exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --confidence-shrinkage --noise-mode feature --sigmas 0.2 --seeds 42 --outdir results_m2/feature_only
+python src/dsm_t26/exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --confidence-shrinkage --noise-mode feature --sigmas 0.2 --seeds 42 --outdir results_m2/feature_only
 
 Label noise only (20%):
-python exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --confidence-shrinkage --noise-mode label --label-rate 0.20 --seeds 42 --outdir results_m2/label_only
+python src/dsm_t26/exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --confidence-shrinkage --noise-mode label --label-rate 0.20 --seeds 42 --outdir results_m2/label_only
 
 Both (sigma = 0.2 + 20% label noise):
-python exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --confidence-shrinkage --noise-mode both --sigmas 0.2 --label-rate 0.20 --seeds 42 --outdir results_m2/both_noise
+python src/dsm_t26/exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --confidence-shrinkage --noise-mode both --sigmas 0.2 --label-rate 0.20 --seeds 42 --outdir results_m2/both_noise
 
 To combine M2 with the other modules, add the relevant arguments to any
 command above:
@@ -93,7 +92,7 @@ command above:
 - M2 + M3 + M4: --module4 on --hysteresis-threshold 0.02 --hysteresis-k 2
 
 Example: M2 + M3 + M4 with both feature and label noise:
-python exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --confidence-shrinkage --module4 on --hysteresis-threshold 0.02 --hysteresis-k 2 --noise-mode both --sigmas 0.2 --label-rate 0.20 --seeds 42 --outdir results_m2_m3_m4/both_noise
+python src/dsm_t26/exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --confidence-shrinkage --module4 on --hysteresis-threshold 0.02 --hysteresis-k 2 --noise-mode both --sigmas 0.2 --label-rate 0.20 --seeds 42 --outdir results_m2_m3_m4/both_noise
 
 For several seeds, replace --seeds 42 with e.g. --seeds 42 43 44 45 46.
 
@@ -105,13 +104,13 @@ At each global weight refresh, every rule nudges its stored
 weights toward the global vector: r.w <- r.w + eta * (w_global - r.w).
 
 Clean (no noise):
-python exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode clean --seeds 42 --local-refresh-eta 0.2 --outdir results_m5/clean
+python src/dsm_t26/exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode clean --seeds 42 --local-refresh-eta 0.2 --outdir results_m5/clean
 
 Feature noise only (sigma = 0.2):
-python exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode feature --sigmas 0.2 --seeds 42 --local-refresh-eta 0.2 --outdir results_m5/feature_only
+python src/dsm_t26/exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode feature --sigmas 0.2 --seeds 42 --local-refresh-eta 0.2 --outdir results_m5/feature_only
 
 Label noise only (20%):
-python exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode label --label-rate 0.20 --seeds 42 --local-refresh-eta 0.2 --outdir results_m5/label_only
+python src/dsm_t26/exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode label --label-rate 0.20 --seeds 42 --local-refresh-eta 0.2 --outdir results_m5/label_only
 
 Both (sigma = 0.2 + 20% label noise):
-python exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode both --sigmas 0.2 --label-rate 0.20 --seeds 42 --local-refresh-eta 0.2 --outdir results_m5/both_noise
+python src/dsm_t26/exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode both --sigmas 0.2 --label-rate 0.20 --seeds 42 --local-refresh-eta 0.2 --outdir results_m5/both_noise

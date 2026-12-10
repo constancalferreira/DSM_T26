@@ -6,65 +6,65 @@ Outputs are isolated under results_uncapped and plots_uncapped, leaving the orig
 Each run records rules_created, rules_removed, rules_active_mean and rules_active_max in raw_results.csv.
 Per-step currently stored rule counts are saved in each curves .npz file.
 
-Gráfico 1: M1 + M4 (--beta 0.8 --module4 on)
-python src/dsm_t26/exp_feature_noise_uncapped.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode clean --beta 0.8 --module4 on --outdir results_uncapped\M1+M4 ; `
-python src/dsm_t26/exp_feature_noise_uncapped.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode feature --sigmas 0.2 --beta 0.8 --module4 on --outdir results_uncapped\M1+M4 ; `
-python src/dsm_t26/exp_feature_noise_uncapped.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode label --label-rate 0.20 --beta 0.8 --module4 on --outdir results_uncapped\M1+M4 ; `
-python src/dsm_t26/exp_feature_noise_uncapped.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode both --sigmas 0.2 --label-rate 0.20 --beta 0.8 --module4 on --outdir results_uncapped\M1+M4
+Plot 1: M1 + M4 (--beta 0.8 --module4 on)
+python src/dsm_t26/exp_feature_noise_uncapped.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode clean --beta 0.8 --module4 on --outdir results_uncapped/M1+M4
+python src/dsm_t26/exp_feature_noise_uncapped.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode feature --sigmas 0.2 --beta 0.8 --module4 on --outdir results_uncapped/M1+M4
+python src/dsm_t26/exp_feature_noise_uncapped.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode label --label-rate 0.20 --beta 0.8 --module4 on --outdir results_uncapped/M1+M4
+python src/dsm_t26/exp_feature_noise_uncapped.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode both --sigmas 0.2 --label-rate 0.20 --beta 0.8 --module4 on --outdir results_uncapped/M1+M4
 
-Gráfico 2: M2 + M4 (--confidence-shrinkage --module4 on)
-python src/dsm_t26/exp_feature_noise_uncapped.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode clean --confidence-shrinkage --module4 on --outdir results_uncapped\M2+M4 ; `
-python src/dsm_t26/exp_feature_noise_uncapped.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode feature --sigmas 0.2 --confidence-shrinkage --module4 on --outdir results_uncapped\M2+M4 ; `
-python src/dsm_t26/exp_feature_noise_uncapped.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode label --label-rate 0.20 --confidence-shrinkage --module4 on --outdir results_uncapped\M2+M4 ; `
-python src/dsm_t26/exp_feature_noise_uncapped.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode both --sigmas 0.2 --label-rate 0.20 --confidence-shrinkage --module4 on --outdir results_uncapped\M2+M4
+Plot 2: M2 + M4 (--confidence-shrinkage --module4 on)
+python src/dsm_t26/exp_feature_noise_uncapped.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode clean --confidence-shrinkage --module4 on --outdir results_uncapped/M2+M4
+python src/dsm_t26/exp_feature_noise_uncapped.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode feature --sigmas 0.2 --confidence-shrinkage --module4 on --outdir results_uncapped/M2+M4
+python src/dsm_t26/exp_feature_noise_uncapped.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode label --label-rate 0.20 --confidence-shrinkage --module4 on --outdir results_uncapped/M2+M4
+python src/dsm_t26/exp_feature_noise_uncapped.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode both --sigmas 0.2 --label-rate 0.20 --confidence-shrinkage --module4 on --outdir results_uncapped/M2+M4
 
-Gráfico 3: M3 + M4 (--hysteresis-threshold 0.02 --hysteresis-k 2 --module4 on)
-python src/dsm_t26/exp_feature_noise_uncapped.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode clean --hysteresis-threshold 0.02 --hysteresis-k 2 --module4 on --outdir results_uncapped\M3+M4 ; `
-python src/dsm_t26/exp_feature_noise_uncapped.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode feature --sigmas 0.2 --hysteresis-threshold 0.02 --hysteresis-k 2 --module4 on --outdir results_uncapped\M3+M4 ; `
-python src/dsm_t26/exp_feature_noise_uncapped.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode label --label-rate 0.20 --hysteresis-threshold 0.02 --hysteresis-k 2 --module4 on --outdir results_uncapped\M3+M4 ; `
-python src/dsm_t26/exp_feature_noise_uncapped.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode both --sigmas 0.2 --label-rate 0.20 --hysteresis-threshold 0.02 --hysteresis-k 2 --module4 on --outdir results_uncapped\M3+M4
+Plot 3: M3 + M4 (--hysteresis-threshold 0.02 --hysteresis-k 2 --module4 on)
+python src/dsm_t26/exp_feature_noise_uncapped.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode clean --hysteresis-threshold 0.02 --hysteresis-k 2 --module4 on --outdir results_uncapped/M3+M4
+python src/dsm_t26/exp_feature_noise_uncapped.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode feature --sigmas 0.2 --hysteresis-threshold 0.02 --hysteresis-k 2 --module4 on --outdir results_uncapped/M3+M4
+python src/dsm_t26/exp_feature_noise_uncapped.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode label --label-rate 0.20 --hysteresis-threshold 0.02 --hysteresis-k 2 --module4 on --outdir results_uncapped/M3+M4
+python src/dsm_t26/exp_feature_noise_uncapped.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode both --sigmas 0.2 --label-rate 0.20 --hysteresis-threshold 0.02 --hysteresis-k 2 --module4 on --outdir results_uncapped/M3+M4
 
-Gráfico 4: M4 (--module4 on)
-python src/dsm_t26/exp_feature_noise_uncapped.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode clean --module4 on --outdir results_uncapped\M4 ; `
-python src/dsm_t26/exp_feature_noise_uncapped.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode feature --sigmas 0.2 --module4 on --outdir results_uncapped\M4 ; `
-python src/dsm_t26/exp_feature_noise_uncapped.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode label --label-rate 0.20 --module4 on --outdir results_uncapped\M4 ; `
-python src/dsm_t26/exp_feature_noise_uncapped.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode both --sigmas 0.2 --label-rate 0.20 --module4 on --outdir results_uncapped\M4
+Plot 4: M4 (--module4 on)
+python src/dsm_t26/exp_feature_noise_uncapped.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode clean --module4 on --outdir results_uncapped/M4
+python src/dsm_t26/exp_feature_noise_uncapped.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode feature --sigmas 0.2 --module4 on --outdir results_uncapped/M4
+python src/dsm_t26/exp_feature_noise_uncapped.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode label --label-rate 0.20 --module4 on --outdir results_uncapped/M4
+python src/dsm_t26/exp_feature_noise_uncapped.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode both --sigmas 0.2 --label-rate 0.20 --module4 on --outdir results_uncapped/M4
 
-Gráfico 5: M5 (--local-refresh-eta 0.2)
-python src/dsm_t26/exp_feature_noise_uncapped.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode clean --local-refresh-eta 0.2 --outdir results_uncapped\M5 ; `
-python src/dsm_t26/exp_feature_noise_uncapped.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode feature --sigmas 0.2 --local-refresh-eta 0.2 --outdir results_uncapped\M5 ; `
-python src/dsm_t26/exp_feature_noise_uncapped.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode label --label-rate 0.20 --local-refresh-eta 0.2 --outdir results_uncapped\M5 ; `
-python src/dsm_t26/exp_feature_noise_uncapped.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode both --sigmas 0.2 --label-rate 0.20 --local-refresh-eta 0.2 --outdir results_uncapped\M5
+Plot 5: M5 (--local-refresh-eta 0.2)
+python src/dsm_t26/exp_feature_noise_uncapped.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode clean --local-refresh-eta 0.2 --outdir results_uncapped/M5
+python src/dsm_t26/exp_feature_noise_uncapped.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode feature --sigmas 0.2 --local-refresh-eta 0.2 --outdir results_uncapped/M5
+python src/dsm_t26/exp_feature_noise_uncapped.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode label --label-rate 0.20 --local-refresh-eta 0.2 --outdir results_uncapped/M5
+python src/dsm_t26/exp_feature_noise_uncapped.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode both --sigmas 0.2 --label-rate 0.20 --local-refresh-eta 0.2 --outdir results_uncapped/M5
 
-Gráfico 6: M1 + M2 + M3 + M4 (--beta 0.8 --confidence-shrinkage --hysteresis-threshold 0.02 --hysteresis-k 2 --module4 on)
-python src/dsm_t26/exp_feature_noise_uncapped.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode clean --beta 0.8 --confidence-shrinkage --hysteresis-threshold 0.02 --hysteresis-k 2 --module4 on --outdir results_uncapped\M1+M2+M3+M4 ; `
-python src/dsm_t26/exp_feature_noise_uncapped.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode feature --sigmas 0.2 --beta 0.8 --confidence-shrinkage --hysteresis-threshold 0.02 --hysteresis-k 2 --module4 on --outdir results_uncapped\M1+M2+M3+M4 ; `
-python src/dsm_t26/exp_feature_noise_uncapped.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode label --label-rate 0.20 --beta 0.8 --confidence-shrinkage --hysteresis-threshold 0.02 --hysteresis-k 2 --module4 on --outdir results_uncapped\M1+M2+M3+M4 ; `
-python src/dsm_t26/exp_feature_noise_uncapped.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode both --sigmas 0.2 --label-rate 0.20 --beta 0.8 --confidence-shrinkage --hysteresis-threshold 0.02 --hysteresis-k 2 --module4 on --outdir results_uncapped\M1+M2+M3+M4
+Plot 6: M1 + M2 + M3 + M4 (--beta 0.8 --confidence-shrinkage --hysteresis-threshold 0.02 --hysteresis-k 2 --module4 on)
+python src/dsm_t26/exp_feature_noise_uncapped.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode clean --beta 0.8 --confidence-shrinkage --hysteresis-threshold 0.02 --hysteresis-k 2 --module4 on --outdir results_uncapped/M1+M2+M3+M4
+python src/dsm_t26/exp_feature_noise_uncapped.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode feature --sigmas 0.2 --beta 0.8 --confidence-shrinkage --hysteresis-threshold 0.02 --hysteresis-k 2 --module4 on --outdir results_uncapped/M1+M2+M3+M4
+python src/dsm_t26/exp_feature_noise_uncapped.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode label --label-rate 0.20 --beta 0.8 --confidence-shrinkage --hysteresis-threshold 0.02 --hysteresis-k 2 --module4 on --outdir results_uncapped/M1+M2+M3+M4
+python src/dsm_t26/exp_feature_noise_uncapped.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode both --sigmas 0.2 --label-rate 0.20 --beta 0.8 --confidence-shrinkage --hysteresis-threshold 0.02 --hysteresis-k 2 --module4 on --outdir results_uncapped/M1+M2+M3+M4
 
 GENERATE ALL 4-LINE PLOTS (FULL SCALE + ZOOMED SUBPLOTS)
 python src/dsm_t26/plot_combinations.py --roots results_uncapped --outdir plots_uncapped
 
 GENERATE RULE-COUNT PLOTS (STORED RULES OVER TIME + CREATED TOTALS)
-python src/dsm_t26/plot_uncapped_rule_counts.py --roots results_uncapped --outdir plots_uncapped\rule_counts
+python src/dsm_t26/plot_uncapped_rule_counts.py --roots results_uncapped --outdir plots_uncapped/rule_counts
 
 BASELINE WITHOUT MODULES — UNCAPPED RULES
 Same datasets, four noise modes and default seeds (0-4) as the capped baseline.
 Rule merging remains enabled; only the maximum rule count is removed.
 
 Clean:
-python src/dsm_t26/exp_feature_noise_uncapped.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode clean --outdir results_baseline_uncapped\baseline
+python src/dsm_t26/exp_feature_noise_uncapped.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode clean --outdir results_baseline_uncapped/baseline
 
 Feature noise:
-python src/dsm_t26/exp_feature_noise_uncapped.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode feature --sigmas 0.2 --outdir results_baseline_uncapped\baseline
+python src/dsm_t26/exp_feature_noise_uncapped.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode feature --sigmas 0.2 --outdir results_baseline_uncapped/baseline
 
 Label noise:
-python src/dsm_t26/exp_feature_noise_uncapped.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode label --label-rate 0.20 --outdir results_baseline_uncapped\baseline
+python src/dsm_t26/exp_feature_noise_uncapped.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode label --label-rate 0.20 --outdir results_baseline_uncapped/baseline
 
 Combined noise:
-python src/dsm_t26/exp_feature_noise_uncapped.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode both --sigmas 0.2 --label-rate 0.20 --outdir results_baseline_uncapped\baseline
+python src/dsm_t26/exp_feature_noise_uncapped.py --datasets Bananas_real ConceptDrift_Agrawal --models ENF_Unim_Safe --noise-mode both --sigmas 0.2 --label-rate 0.20 --outdir results_baseline_uncapped/baseline
 
 Generate baseline accuracy and rule-count plots:
 python src/dsm_t26/plot_combinations.py --roots results_baseline_uncapped --outdir plots_baseline_uncapped --combos baseline
-python src/dsm_t26/plot_uncapped_rule_counts.py --roots results_baseline_uncapped --rule-limit uncapped --outdir plots_baseline_uncapped\rule_counts
+python src/dsm_t26/plot_uncapped_rule_counts.py --roots results_baseline_uncapped --rule-limit uncapped --outdir plots_baseline_uncapped/rule_counts
 
