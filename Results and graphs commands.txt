@@ -53,11 +53,11 @@ python src/dsm_t26/plot_combinations.py --roots results_combos --outdir plots_by
 Final graph: compare all module combinations under combined noise only
 (sigma=0.2 and label-rate=0.20; one graph per dataset)
 
-python src/dsm_t26/plot_combo_comparison.py --roots results_combos --outdir plots_combo_comparison --combos M1+M4 M2+M4 M3+M4 M4 M5 M1+M2+M3+M4 --datasets Bananas_real ConceptDrift_Agrawal
+python src/dsm_t26/plot_combo_comparison.py --roots results_combos results_baseline_capped --outdir plots_combo_comparison --combos baseline M1+M4 M2+M4 M3+M4 M4 M5 M1+M2+M3+M4 --datasets Bananas_real ConceptDrift_Agrawal
 
 Uncapped comparison (outputs separated and plots marked "UNCAPPED RULES"):
 
-python src\dsm_t26\plot_combo_comparison.py --roots results_uncapped --outdir plots_combo_comparison\uncapped --combos M1+M4 M2+M4 M3+M4 M4 M5 M1+M2+M3+M4 --datasets Bananas_real ConceptDrift_Agrawal --annotation "UNCAPPED RULES"
+python src\dsm_t26\plot_combo_comparison.py --roots results_uncapped results_baseline_uncapped --outdir plots_combo_comparison\uncapped --combos baseline M1+M4 M2+M4 M3+M4 M4 M5 M1+M2+M3+M4 --datasets Bananas_real ConceptDrift_Agrawal --annotation "UNCAPPED RULES"
 
 3. BASELINE WITHOUT MODULES — CAPPED (MAX 5 RULES)
 
@@ -90,4 +90,4 @@ Label:
 python src/dsm_t26/exp_feature_noise.py --datasets Bananas_real ConceptDrift_Agrawal --noise-mode label --label-rate 0.20 --seeds 0 --outdir results_all_models/label/baseline
 
 Run this to create all models graphs for feature and label noise all at once:
-python -c "from pathlib import Path; import numpy as np, matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt; out=Path('plots_all_models_per_mode'); [ (fig:=plt.figure(figsize=(8,4.5),dpi=150), ax:=fig.add_subplot(111), [ax.plot(np.asarray(np.load(f,allow_pickle=True)[k],float).ravel(),label=f.stem.split('__')[1]) for f in sorted(ds.glob('*.npz')) for k in np.load(f,allow_pickle=True).files if k in ('acc_curve','prequential_acc','acc','accuracy','accuracies','curve')], ax.set(title=f'{ds.name} ({m.name})',xlabel='Time step',ylabel='Prequential Accuracy',ylim=(0,1)), ax.legend(fontsize=8), (out/m.name).mkdir(parents=True,exist_ok=True), fig.savefig(out/m.name/f'{ds.name}_{m.name}.png'), plt.close(fig)) for m in sorted(Path('results_all_models').iterdir()) if m.is_dir() for ds in sorted((m/'baseline').iterdir()) if ds.is_dir() ]"
+python -c "from pathlib import Path; import numpy as np, matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt; out=Path('plots_all_models_per_mode'); [ (fig:=plt.figure(figsize=(8,4.5),dpi=150), ax:=fig.add_subplot(111), [ax.plot(np.asarray(np.load(f,allow_pickle=True)[k],float).ravel(),label=f.stem.split('__')[1]) for f in sorted(ds.glob('*.npz')) for k in np.load(f,allow_pickle=True).files if k in ('acc_curve','prequential_acc','acc','accuracy','accuracies','curve')], ax.set(title=f'{ds.name} ({m.name})',xlabel='Time step',ylabel='Prequential Accuracy',ylim=(0,1)), ax.grid(alpha=0.30), ax.legend(fontsize=8), (out/m.name).mkdir(parents=True,exist_ok=True), fig.savefig(out/m.name/f'{ds.name}_{m.name}.png'), plt.close(fig)) for m in sorted(Path('results_all_models').iterdir()) if m.is_dir() for ds in sorted((m/'baseline').iterdir()) if ds.is_dir() ]"

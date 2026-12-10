@@ -134,16 +134,36 @@ def plot_dataset_comparison(
     colors = plt.get_cmap("tab10")
     zoom_lows: List[float] = []
     zoom_highs: List[float] = []
+    color_index = 0
 
-    for index, (combo, (mean_curve, std_curve)) in enumerate(zip(combos, curves)):
+    for combo, (mean_curve, std_curve) in zip(combos, curves):
         x = np.arange(mean_curve.size)
-        color = colors(index % 10)
-        label = combo.replace("+", " + ")
+        if combo == "baseline":
+            color = "#222222"
+            label = "Baseline"
+            linestyle = "--"
+            linewidth = 1.5
+            zorder = 4
+        else:
+            color = colors(color_index % 10)
+            color_index += 1
+            label = combo.replace("+", " + ")
+            linestyle = "-"
+            linewidth = 1.35
+            zorder = 3
         lower = np.clip(mean_curve - std_curve, 0.0, 1.0)
         upper = np.clip(mean_curve + std_curve, 0.0, 1.0)
 
         for axis in (ax_full, ax_zoom):
-            axis.plot(x, mean_curve, label=label, color=color, linewidth=1.35)
+            axis.plot(
+                x,
+                mean_curve,
+                label=label,
+                color=color,
+                linestyle=linestyle,
+                linewidth=linewidth,
+                zorder=zorder,
+            )
             if np.any(std_curve > 0):
                 axis.fill_between(x, lower, upper, color=color, alpha=0.12)
 
